@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CakeWay App Coding</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f0f2f5; margin: 0; padding: 15px; }
+        .app-container { background: white; max-width: 500px; margin: 0 auto; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        
+        h2 { text-align: center; color: #1c1e21; margin-top: 0; font-weight: 800; letter-spacing: -0.5px; }
+        
+        .nav { display: flex; background: #e4e6eb; border-radius: 8px; padding: 4px; margin-bottom: 20px; }
+        .nav button { flex: 1; padding: 12px; border: none; background: transparent; border-radius: 6px; font-weight: bold; cursor: pointer; color: #666; }
+        .nav button.active { background: white; color: #007bff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .input-group { display: flex; gap: 5px; margin-bottom: 10px; align-items: center; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+        
+        .type-toggle { 
+            background: #f8f9fa; border: 1px solid #ddd; border-radius: 8px; 
+            padding: 10px; cursor: pointer; font-weight: bold; width: 45px; 
+            text-align: center; color: #007bff; user-select: none;
+        }
+
+        button { cursor: pointer; border-radius: 8px; border: none; font-weight: bold; transition: 0.2s; }
+        .btn-main { width: 100%; padding: 15px; background: #007bff; color: white; margin-top: 10px; font-size: 16px; }
+        .btn-add { background: #e4e6eb; color: #333; width: 100%; padding: 12px; margin-top: 5px; }
+        .btn-row-del { background: #ff4757; color: white; width: 35px; height: 35px; border-radius: 50%; flex-shrink: 0; font-size: 18px; }
+        
+        /* Notes Styling */
+        .note-item { background: #fff; border: 1px solid #eee; padding: 15px; margin-top: 10px; border-radius: 8px; }
+        .note-header { display: flex; align-items: flex-start; gap: 10px; }
+        .note-checkbox { width: 20px; height: 20px; cursor: pointer; }
+        .note-actions { display: flex; gap: 8px; margin-top: 10px; }
+        .btn-small { flex: 1; padding: 8px; font-size: 12px; }
+        .btn-dl { background: #e8f5e9; color: #2e7d32; }
+        .btn-del { background: #ffebee; color: #c62828; }
+
+        .bulk-actions { display: flex; gap: 8px; margin-top: 15px; background: #f8f9fa; padding: 12px; border-radius: 8px; border: 1px dashed #ccc; }
+        
+        #results { margin-top: 20px; padding: 15px; border-radius: 8px; background: #f8f9fa; border-left: 5px solid #007bff; }
+        .empty-state { text-align: center; color: #888; padding: 20px; border: 2px dashed #eee; border-radius: 8px; margin-bottom: 10px; }
+        .error { background: #ffe6e6; color: #d63031; padding: 12px; border-radius: 8px; border: 1px solid #fab1a0; text-align: center; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h2>CakeWay</h2>
+    
+    <div class="nav">
+        <button onclick="openTab('budget')" id="btn-budget" class="active">Budget</button>
+        <button onclick="openTab('notes')" id="btn-notes">Notes</button>
+    </div>
+
+    <div id="budget" class="tab-content active">
+        <label><b>Paycheck Amount</b></label>
+        <input type="number" id="paycheck" placeholder="Enter total amount ($)" oninput="saveBudgetData()">
+
+        <label style="display:block; margin-top:15px;"><b>Budget Entries</b></label>
+        <div id="rowsContainer" style="margin-top: 8px;">
+            <div id="noEntries" class="empty-state">No entries added. Click below to start.</div>
+        </div>
+
+        <button class="btn-add" onclick="addRow()">+ Add New Entry</button>
+        <button class="btn-main" onclick="calculate()">Calculate Totals</button>
+        <div id="results"></div>
+    </div>
+
+    <div id="notes" class="tab-content">
+        <input type="text" id="nTitle" placeholder="Note Title">
+        <textarea id="nText" placeholder="Write details here..." rows="3" style="margin-top:8px;"></textarea>
+        <button class="btn-main" style="background:#28a745" onclick="saveNote()">Save Note to App</button>
+        
+        <div class="bulk-actions" id="bulkActions" style="display: none;">
+            <button class="btn-small btn-dl" onclick="downloadBulk()">Save Selected (.txt)</button>
+            <button class="btn-small btn-del" onclick="deleteSelected()">Delete Selected</button>
+        </div>
+        <div id="noteList"></div>
+    </div>
+</div>
+
+<script>
+    // --- APP NAVIGATION ---
+    function openTab(name) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById(name).classList.add('active');
+        document.getElementById('btn-' + name).classList.add('active');
+    }
+
+    // --- BUDGET SYSTEM ---
+    function toggleType(el) {
+        el.innerText = el.innerText === '%' ? '$' : '%';
+        el.style.color = el.innerText === '%' ? '#28a745' : '#007bff';
+        saveBudgetData();
+    }
+
+    function addRow(name = '', type = '%', val = '') {
+        const noEntriesMsg = document.getElementById('noEntries');
+        if (noEntriesMsg) noEntriesMsg.remove();
+
+        const div = document.createElement('div');
+        div.className = 'input-group';
+        div.innerHTML = `
+            <input type="text" class="c-name" placeholder="Name" value="${name}" oninput="saveBudgetData()" style="flex: 2;">
+            <div class="type-toggle" onclick="toggleType(this)" style="color: ${type === '%' ? '#28a745' : '#007bff'}">${type}</div>
+            <input type="number" class="c-val" placeholder="Value" value="${val}" oninput="saveBudgetData()" style="flex: 1.5;">
+            <button class="btn-row-del" onclick="removeRow(this)">×</button>`;
+        document.getElementById('rowsContainer').appendChild(div);
+    }
+
+    function removeRow(btn) {
+        btn.parentElement.remove();
+        if (document.querySelectorAll('.input-group').length === 0) {
+            document.getElementById('rowsContainer').innerHTML = `<div id="noEntries" class="empty-state">No entries added. Click below to start.</div>`;
+        }
+        saveBudgetData();
+    }
+
+    function calculate() {
+        const pay = parseFloat(document.getElementById('paycheck').value);
+        const res = document.getElementById('results');
+        if (!pay || pay <= 0) { res.innerHTML = '<div class="error"⚠️ Enter a paycheck amount.</div>'; return; }
+
+        const groups = document.querySelectorAll('.input-group');
+        let totalUsed = 0, html = '<b>Breakdown:</b><ul style="padding-left:20px; margin-top:10px;">';
+
+        groups.forEach(group => {
+            const name = group.querySelector('.c-name').value || 'Unnamed';
+            const type = group.querySelector('.type-toggle').innerText;
+            const val = parseFloat(group.querySelector('.c-val').value) || 0;
+            let rowDollar = (type === '%') ? pay * (val / 100) : val;
+            totalUsed += rowDollar;
+            html += `<li>${name}: <b>$${rowDollar.toFixed(2)}</b></li>`;
+        });
+
+        if (totalUsed > pay) {
+            res.innerHTML = `<div class="error">⚠️ Total ($${totalUsed.toFixed(2)}) exceeds paycheck!</div>`;
+            return;
+        }
+
+        res.innerHTML = `${html}</ul><hr style="border:0; border-top:1px solid #ddd;">
+            Total Allocated: $${totalUsed.toFixed(2)}<br>
+            <span style="color:#28a745;"><b>Remainder: $${(pay - totalUsed).toFixed(2)}</b></span>`;
+    }
+
+    // --- LOCAL STORAGE (BUDGET) ---
+    function saveBudgetData() {
+        const rows = [];
+        document.querySelectorAll('.input-group').forEach(group => {
+            rows.push({
+                name: group.querySelector('.c-name').value,
+                type: group.querySelector('.type-toggle').innerText,
+                val: group.querySelector('.c-val').value
+            });
+        });
+        const data = {
+            paycheck: document.getElementById('paycheck').value,
+            entries: rows
+        };
+        localStorage.setItem('cakeWayBudget', JSON.stringify(data));
+    }
+
+    function loadBudgetData() {
+        const saved = JSON.parse(localStorage.getItem('cakeWayBudget'));
+        if (!saved) return;
+        document.getElementById('paycheck').value = saved.paycheck;
+        if (saved.entries.length > 0) {
+            document.getElementById('rowsContainer').innerHTML = '';
+            saved.entries.forEach(e => addRow(e.name, e.type, e.val));
+        }
+    }
+
+    // --- NOTES SYSTEM ---
+    function saveNote() {
+        const title = document.getElementById('nTitle').value, text = document.getElementById('nText').value;
+        if(!title || !text) return;
+        const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        notes.push({ id: Date.now(), title, text });
+        localStorage.setItem('cakeWayNotes', JSON.stringify(notes));
+        document.getElementById('nTitle').value = ''; document.getElementById('nText').value = '';
+        renderNotes();
+    }
+
+    function downloadFile(filename, content) {
+        const blob = new Blob([content], { type: 'text/plain' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename + ".txt"; // Standard text file
+        link.click();
+    }
+
+    function downloadBulk() {
+        const boxes = document.querySelectorAll('.note-checkbox:checked');
+        if (boxes.length === 0) return alert("Select notes to export!");
+        const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        let output = "CAKEWAY EXPORT\n\n";
+        boxes.forEach(box => {
+            const n = notes.find(note => note.id == box.dataset.id);
+            if(n) output += `TITLE: ${n.title}\nCONTENT: ${n.text}\n-----------\n\n`;
+        });
+        downloadFile("CakeWay_Notes_Export", output);
+    }
+
+    function deleteNote(id) {
+        if(!confirm("Delete note?")) return;
+        let notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        notes = notes.filter(n => n.id !== id);
+        localStorage.setItem('cakeWayNotes', JSON.stringify(notes));
+        renderNotes();
+    }
+
+    function deleteSelected() {
+        const boxes = document.querySelectorAll('.note-checkbox:checked');
+        if (boxes.length === 0) return;
+        if (!confirm("Delete selected?")) return;
+        let notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        const ids = Array.from(boxes).map(b => parseInt(b.dataset.id));
+        notes = notes.filter(n => !ids.includes(n.id));
+        localStorage.setItem('cakeWayNotes', JSON.stringify(notes));
+        renderNotes();
+    }
+
+    function renderNotes() {
+        const list = document.getElementById('noteList');
+        const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        document.getElementById('bulkActions').style.display = notes.length > 0 ? 'flex' : 'none';
+        list.innerHTML = notes.slice().reverse().map(n => `
+            <div class="note-item">
+                <div class="note-header">
+                    <input type="checkbox" class="note-checkbox" data-id="${n.id}">
+                    <div style="flex:1"><strong>${n.title}</strong><p style="margin:5px 0; font-size:14px; color:#444;">${n.text}</p></div>
+                </div>
+                <div class="note-actions">
+                    <button class="btn-small btn-dl" onclick="downloadFile('${n.title}', 'TITLE: ${n.title}\\n\\n${n.text}')">Save</button>
+                    <button class="btn-small btn-del" onclick="deleteNote(${n.id})">Delete</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Init
+    loadBudgetData();
+    renderNotes();
+</script>
+</body>
+</html>
