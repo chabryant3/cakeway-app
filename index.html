@@ -10,244 +10,596 @@
         
         h2 { text-align: center; color: #1c1e21; margin-top: 0; font-weight: 800; letter-spacing: -0.5px; }
         
-        .nav { display: flex; background: #e4e6eb; border-radius: 8px; padding: 4px; margin-bottom: 20px; }
-        .nav button { flex: 1; padding: 12px; border: none; background: transparent; border-radius: 6px; font-weight: bold; cursor: pointer; color: #666; }
+        .nav { display: flex; background: #e4e6eb; border-radius: 8px; padding: 4px; margin-bottom: 20px; overflow-x: auto; }
+        .nav button { flex: 1; padding: 12px; border: none; background: transparent; border-radius: 6px; font-weight: bold; cursor: pointer; color: #666; font-size: 13px; white-space: nowrap; }
         .nav button.active { background: white; color: #007bff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
-        .input-group { display: flex; gap: 5px; margin-bottom: 10px; align-items: center; animation: fadeIn 0.2s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-
-        input, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+        /* Modal Styling */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; width: 90%; max-width: 400px; max-height: 80vh; overflow-y: auto; border-radius: 12px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); position: relative; }
+        .modal-header { font-size: 20px; font-weight: bold; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: white; padding-bottom: 10px; z-index: 10; }
+        .close-modal { cursor: pointer; font-size: 24px; color: #888; }
         
-        .type-toggle { 
-            background: #f8f9fa; border: 1px solid #ddd; border-radius: 8px; 
-            padding: 10px; cursor: pointer; font-weight: bold; width: 45px; 
-            text-align: center; color: #007bff; user-select: none;
-        }
+        /* Event/Reminder Badge */
+        .event-badge { background: #e7f3ff; color: #1877f2; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; display: inline-block; }
 
-        button { cursor: pointer; border-radius: 8px; border: none; font-weight: bold; transition: 0.2s; }
-        .btn-main { width: 100%; padding: 15px; background: #007bff; color: white; margin-top: 10px; font-size: 16px; }
-        .btn-add { background: #e4e6eb; color: #333; width: 100%; padding: 12px; margin-top: 5px; }
-        .btn-row-del { background: #ff4757; color: white; width: 35px; height: 35px; border-radius: 50%; flex-shrink: 0; font-size: 18px; }
-        
+        .modal-note-card { background: #f8f9fa; border-left: 4px solid #007bff; padding: 12px; margin-bottom: 15px; border-radius: 6px; }
+        .modal-note-card strong { display: block; margin-bottom: 5px; color: #1c1e21; }
+        .modal-note-card p { margin: 0; font-size: 14px; color: #444; line-height: 1.4; white-space: pre-wrap; }
+        .modal-note-card .ts { font-size: 11px; color: #888; display: block; margin-top: 8px; }
+
         /* Notes Styling */
-        .note-item { background: #fff; border: 1px solid #eee; padding: 15px; margin-top: 10px; border-radius: 8px; }
+        .note-item { background: #fff; border: 1px solid #eee; padding: 15px; margin-top: 10px; border-radius: 8px; border-left: 4px solid #ddd; transition: background 0.5s; }
         .note-header { display: flex; align-items: flex-start; gap: 10px; }
-        .note-checkbox { width: 20px; height: 20px; cursor: pointer; }
-        .note-actions { display: flex; gap: 8px; margin-top: 10px; }
-        .btn-small { flex: 1; padding: 8px; font-size: 12px; }
-        .btn-dl { background: #e8f5e9; color: #2e7d32; }
-        .btn-del { background: #ffebee; color: #c62828; }
-
-        .bulk-actions { display: flex; gap: 8px; margin-top: 15px; background: #f8f9fa; padding: 12px; border-radius: 8px; border: 1px dashed #ccc; }
+        .note-checkbox { width: 18px; height: 18px; cursor: pointer; margin-top: 3px; }
+        .note-meta { font-size: 11px; color: #888; margin-top: 8px; line-height: 1.4; }
+        .note-actions { display: flex; gap: 5px; margin-top: 10px; }
+        .btn-small { flex: 1; padding: 8px; font-size: 12px; font-weight: bold; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+        .btn-edit { background: #fff3e0; color: #e65100; border-color: #ffe0b2; }
+        .btn-dl { background: #e8f5e9; color: #2e7d32; border-color: #c8e6c9; }
+        .btn-del { background: #ffebee; color: #c62828; border-color: #ffcdd2; }
         
+        .bulk-toolbar { display: none; background: #f8f9fa; padding: 12px; border-radius: 8px; border: 1px dashed #ccc; margin-top: 15px; gap: 8px; }
+
+        /* Calendar Styles */
+        .clock-container { text-align: center; background: #007bff; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .clock-time { font-size: 36px; font-weight: 700; }
+        .clock-date { font-size: 14px; }
+        .cal-controls { margin-bottom: 15px; }
+        .year-jump-row { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+        .jump-btn { background: #f0f2f5; color: #555; padding: 5px 8px; font-size: 11px; border-radius: 4px; border: 1px solid #ddd; min-width: 40px; cursor: pointer; }
+        .calendar-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .cal-btn { background: #e4e6eb; border: none; padding: 5px 15px; border-radius: 6px; font-size: 18px; cursor: pointer; }
+        .btn-today { background: #007bff; color: white; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; border: none; cursor: pointer; }
+        .month-title { font-weight: bold; font-size: 18px; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; margin-top: 10px; }
+        .cal-header { font-weight: bold; color: #555; font-size: 11px; }
+        .cal-day { height: 40px; display: flex; align-items: center; justify-content: center; background: #f8f9fa; border-radius: 6px; font-size: 14px; cursor: pointer; position: relative; }
+        .cal-day.today { background: #007bff; color: white; font-weight: bold; }
+        .cal-day.has-note::after { content: '●'; font-size: 8px; color: #007bff; position: absolute; bottom: 2px; }
+        .cal-day.empty { background: transparent; cursor: default; }
+        .cal-day.target-date { border: 2px solid #ffc107; box-shadow: inset 0 0 5px rgba(255,193,7,0.5); }
+        .cal-day.target-date::before { content: 'TARGET'; position: absolute; top: -12px; font-size: 7px; background: #ffc107; color: black; padding: 1px 3px; border-radius: 3px; font-weight: bold; }
+
+        /* Budget Styles */
+        .input-group { display: flex; gap: 5px; margin-bottom: 10px; align-items: center; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+        .type-toggle { background: #f8f9fa; border: 1px solid #ddd; border-radius: 8px; padding: 10px; cursor: pointer; font-weight: bold; width: 45px; text-align: center; color: #007bff; }
+        .btn-main { width: 100%; padding: 15px; background: #007bff; color: white; margin-top: 10px; font-size: 16px; border: none; font-weight: bold; border-radius: 8px; cursor: pointer; }
+        .btn-add { background: #e4e6eb; color: #333; width: 100%; padding: 12px; margin-top: 5px; border: none; font-weight: bold; border-radius: 8px; cursor: pointer; }
         #results { margin-top: 20px; padding: 15px; border-radius: 8px; background: #f8f9fa; border-left: 5px solid #007bff; }
-        .empty-state { text-align: center; color: #888; padding: 20px; border: 2px dashed #eee; border-radius: 8px; margin-bottom: 10px; }
-        .error { background: #ffe6e6; color: #d63031; padding: 12px; border-radius: 8px; border: 1px solid #fab1a0; text-align: center; margin-top: 10px; }
     </style>
 </head>
 <body>
+
+<div id="dateModal" class="modal-overlay" onclick="closeDateModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <span id="modalDateTitle">Date</span>
+            <span class="close-modal" onclick="closeDateModal()">&times;</span>
+        </div>
+        <div id="modalNoteList"></div>
+        <div style="border-top: 1px solid #eee; padding-top: 15px; margin-top: 10px;">
+            <label style="font-size: 12px; font-weight: bold; color: #666;">Create Reminder / Event</label>
+            <input type="text" id="modalTitle" placeholder="Title (e.g. Lunch)" style="margin: 8px 0;">
+            <textarea id="modalText" placeholder="Details..." rows="2" style="margin-bottom: 8px;"></textarea>
+            <input type="time" id="modalTime" style="margin-bottom: 10px;">
+            <button class="btn-main" id="modalSaveBtn" onclick="saveReminderFromModal()">Save to Calendar</button>
+        </div>
+    </div>
+</div>
 
 <div class="app-container">
     <h2>CakeWay</h2>
     
     <div class="nav">
         <button onclick="openTab('budget')" id="btn-budget" class="active">Budget</button>
+        <button onclick="openTab('calendar')" id="btn-calendar">Calendar</button>
+        <button onclick="openTab('events')" id="btn-events">Events</button>
         <button onclick="openTab('notes')" id="btn-notes">Notes</button>
     </div>
 
     <div id="budget" class="tab-content active">
         <label><b>Paycheck Amount</b></label>
         <input type="number" id="paycheck" placeholder="Enter total amount ($)" oninput="saveBudgetData()">
-
-        <label style="display:block; margin-top:15px;"><b>Budget Entries</b></label>
-        <div id="rowsContainer" style="margin-top: 8px;">
-            <div id="noEntries" class="empty-state">No entries added. Click below to start.</div>
-        </div>
-
+        <div id="rowsContainer" style="margin-top: 15px;"></div>
         <button class="btn-add" onclick="addRow()">+ Add New Entry</button>
         <button class="btn-main" onclick="calculate()">Calculate Totals</button>
         <div id="results"></div>
     </div>
 
-    <div id="notes" class="tab-content">
-        <input type="text" id="nTitle" placeholder="Note Title">
-        <textarea id="nText" placeholder="Write details here..." rows="3" style="margin-top:8px;"></textarea>
-        <button class="btn-main" style="background:#28a745" onclick="saveNote()">Save Note to App</button>
+    <div id="calendar" class="tab-content">
+        <div class="clock-container">
+            <div id="clockTime" class="clock-time">--:--:--</div>
+            <div id="clockDate" class="clock-date">Loading...</div>
+        </div>
         
-        <div class="bulk-actions" id="bulkActions" style="display: none;">
-            <button class="btn-small btn-dl" onclick="downloadBulk()">Save Selected (.txt)</button>
+        <div style="background: #fff; border: 1px solid #ddd; padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+            <label style="font-size: 12px; font-weight: bold; color: #666; display: block; margin-bottom: 5px;">Time Travel Search</label>
+            <div style="display: flex; gap: 5px; align-items: center;">
+                <input type="number" id="jumpVal" placeholder="#" style="flex: 0.8; padding: 8px;">
+                <select id="jumpUnit" style="flex: 1.2; padding: 8px; border-radius: 8px; border: 1px solid #ddd;">
+                    <option value="days">Days</option>
+                    <option value="weeks">Weeks</option>
+                    <option value="months">Months</option>
+                    <option value="years">Years</option>
+                </select>
+                <button onclick="jumpToTime('back')" class="btn-small btn-del" style="flex: 0.8; height: 35px; margin-top: 0;">Back</button>
+                <button onclick="jumpToTime('ahead')" class="btn-small btn-dl" style="flex: 0.8; height: 35px; margin-top: 0;">Ahead</button>
+            </div>
+        </div>
+
+        <div class="cal-controls">
+            <div class="year-jump-row">
+                <button class="jump-btn" onclick="changeYear(-10)">« 10</button>
+                <button class="jump-btn" onclick="changeYear(-5)">« 5</button>
+                <button class="jump-btn" onclick="changeYear(-1)">« 1</button>
+                <button class="jump-btn" onclick="changeYear(1)">1 »</button>
+                <button class="jump-btn" onclick="changeYear(5)">5 »</button>
+                <button class="jump-btn" onclick="changeYear(10)">10 »</button>
+            </div>
+            <div class="calendar-nav">
+                <button class="cal-btn" onclick="changeMonth(-1)">&lt;</button>
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 5px;">
+                    <div class="month-title" id="monthTitle">Month Year</div>
+                    <button class="btn-today" onclick="jumpToToday()">Today</button>
+                </div>
+                <button class="cal-btn" onclick="changeMonth(1)">&gt;</button>
+            </div>
+        </div>
+        <div class="calendar-grid">
+            <div class="cal-header">SUN</div><div class="cal-header">MON</div><div class="cal-header">TUE</div>
+            <div class="cal-header">WED</div><div class="cal-header">THU</div><div class="cal-header">FRI</div><div class="cal-header">SAT</div>
+        </div>
+        <div id="calGrid" class="calendar-grid"></div>
+    </div>
+
+    <div id="events" class="tab-content">
+        <h3 style="margin-top:0;">Manage Events</h3>
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #eee;">
+            <label style="font-size: 12px; font-weight: bold; color: #666;">Quick Create Event</label>
+            <input type="text" id="eventTabTitle" placeholder="Event Name" style="margin: 8px 0;">
+            <textarea id="eventTabText" placeholder="Details..." rows="2" style="margin-bottom: 8px;"></textarea>
+            <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                <input type="date" id="eventTabDate" style="flex: 1.5;">
+                <input type="time" id="eventTabTime" style="flex: 1;">
+            </div>
+            <button class="btn-main" onclick="createEventFromTab()" style="background: #007bff; margin-top: 0;">Create Event</button>
+        </div>
+        <h3 style="font-size: 16px;">Upcoming Events</h3>
+        <div id="eventOnlyList"></div>
+    </div>
+
+    <div id="notes" class="tab-content">
+        <input type="hidden" id="editNoteId" value="">
+        <input type="text" id="nTitle" placeholder="Title (e.g. Doctor Appt)">
+        <textarea id="nText" placeholder="Write details here..." rows="3" style="margin-top:8px;"></textarea>
+        <button id="btn-save-note" class="btn-main" style="background:#28a745" onclick="saveNote()">Save Note</button>
+        <button id="btn-cancel-edit" class="btn-add" style="display:none;" onclick="cancelEdit()">Cancel Edit</button>
+
+        <div id="bulkToolbar" class="bulk-toolbar">
+            <button class="btn-small btn-dl" onclick="downloadSelected()">Save Selected</button>
             <button class="btn-small btn-del" onclick="deleteSelected()">Delete Selected</button>
         </div>
+
         <div id="noteList"></div>
+
+        <div id="globalActions" style="margin-top:20px; display:none; border-top:1px solid #eee; padding-top:10px;">
+            <button class="btn-small btn-dl" style="width:100%; margin-bottom:5px;" onclick="downloadAll()">Export All Notes (.txt)</button>
+            <button class="btn-small btn-del" style="width:100%; background:#fff;" onclick="deleteAll()">Purge All Notes</button>
+        </div>
     </div>
 </div>
 
 <script>
-    // --- APP NAVIGATION ---
+    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    let viewDate = new Date();
+    let currentModalDateKey = "";
+    let targetHighlight = null; // Stores target search date
+
     function openTab(name) {
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
         document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
         document.getElementById(name).classList.add('active');
         document.getElementById('btn-' + name).classList.add('active');
+        if(name === 'calendar') renderCalendar();
+        if(name === 'events') renderEventOnlyTab();
     }
 
-    // --- BUDGET SYSTEM ---
-    function toggleType(el) {
-        el.innerText = el.innerText === '%' ? '$' : '%';
-        el.style.color = el.innerText === '%' ? '#28a745' : '#007bff';
-        saveBudgetData();
+    function jumpToTime(direction) {
+        const val = parseInt(document.getElementById('jumpVal').value);
+        const unit = document.getElementById('jumpUnit').value;
+        if (isNaN(val)) return;
+
+        const multiplier = direction === 'back' ? -1 : 1;
+        const newDate = new Date(viewDate);
+        
+        if (unit === 'days') newDate.setDate(newDate.getDate() + (val * multiplier));
+        if (unit === 'weeks') newDate.setDate(newDate.getDate() + (val * 7 * multiplier));
+        if (unit === 'months') newDate.setMonth(newDate.getMonth() + (val * multiplier));
+        if (unit === 'years') newDate.setFullYear(newDate.getFullYear() + (val * multiplier));
+
+        viewDate = new Date(newDate);
+        targetHighlight = { d: newDate.getDate(), m: newDate.getMonth(), y: newDate.getFullYear() };
+        renderCalendar();
     }
 
-    function addRow(name = '', type = '%', val = '') {
-        const noEntriesMsg = document.getElementById('noEntries');
-        if (noEntriesMsg) noEntriesMsg.remove();
-
-        const div = document.createElement('div');
-        div.className = 'input-group';
-        div.innerHTML = `
-            <input type="text" class="c-name" placeholder="Name" value="${name}" oninput="saveBudgetData()" style="flex: 2;">
-            <div class="type-toggle" onclick="toggleType(this)" style="color: ${type === '%' ? '#28a745' : '#007bff'}">${type}</div>
-            <input type="number" class="c-val" placeholder="Value" value="${val}" oninput="saveBudgetData()" style="flex: 1.5;">
-            <button class="btn-row-del" onclick="removeRow(this)">×</button>`;
-        document.getElementById('rowsContainer').appendChild(div);
+    function downloadFile(name, text) {
+        const blob = new Blob([text], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name + ".txt";
+        a.click();
     }
 
-    function removeRow(btn) {
-        btn.parentElement.remove();
-        if (document.querySelectorAll('.input-group').length === 0) {
-            document.getElementById('rowsContainer').innerHTML = `<div id="noEntries" class="empty-state">No entries added. Click below to start.</div>`;
-        }
-        saveBudgetData();
+    function downloadAsICS(event) {
+        const dateParts = event.dateKey.split(' '); 
+        const month = monthNames.findIndex(m => m.startsWith(dateParts[0])) + 1;
+        const day = dateParts[1].replace(',', '').padStart(2, '0');
+        const year = dateParts[2];
+        const time = (event.eventTime || "09:00").replace(':', '');
+        
+        const dateStr = `${year}${month.toString().padStart(2, '0')}${day}T${time}00`;
+        
+        const icsContent = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "BEGIN:VEVENT",
+            `DTSTART:${dateStr}`,
+            `DTEND:${dateStr}`,
+            `SUMMARY:${event.title}`,
+            `DESCRIPTION:${event.text}`,
+            "END:VEVENT",
+            "END:VCALENDAR"
+        ].join("\n");
+
+        const blob = new Blob([icsContent], { type: 'text/calendar' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${event.title.replace(/\s+/g, '_')}.ics`;
+        a.click();
     }
 
-    function calculate() {
-        const pay = parseFloat(document.getElementById('paycheck').value);
-        const res = document.getElementById('results');
-        if (!pay || pay <= 0) { res.innerHTML = '<div class="error"⚠️ Enter a paycheck amount.</div>'; return; }
+    function changeMonth(o) { targetHighlight = null; viewDate.setMonth(viewDate.getMonth() + o); renderCalendar(); }
+    function changeYear(o) { targetHighlight = null; viewDate.setFullYear(viewDate.getFullYear() + o); renderCalendar(); }
+    function jumpToToday() { targetHighlight = null; viewDate = new Date(); renderCalendar(); }
 
-        const groups = document.querySelectorAll('.input-group');
-        let totalUsed = 0, html = '<b>Breakdown:</b><ul style="padding-left:20px; margin-top:10px;">';
+    function openDateModal(day) {
+        const year = viewDate.getFullYear();
+        const monthShort = monthNames[viewDate.getMonth()].substring(0,3);
+        currentModalDateKey = `${monthShort} ${day}, ${year}`;
+        
+        document.getElementById('modalDateTitle').innerText = currentModalDateKey;
+        document.getElementById('modalTitle').value = "";
+        document.getElementById('modalText').value = "";
+        document.getElementById('modalTime').value = "";
+        
+        refreshModalList();
+        document.getElementById('dateModal').style.display = 'flex';
+    }
 
-        groups.forEach(group => {
-            const name = group.querySelector('.c-name').value || 'Unnamed';
-            const type = group.querySelector('.type-toggle').innerText;
-            const val = parseFloat(group.querySelector('.c-val').value) || 0;
-            let rowDollar = (type === '%') ? pay * (val / 100) : val;
-            totalUsed += rowDollar;
-            html += `<li>${name}: <b>$${rowDollar.toFixed(2)}</b></li>`;
+    function refreshModalList() {
+        const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        const dayNotes = notes.filter(n => n.dateKey === currentModalDateKey);
+        const list = document.getElementById('modalNoteList');
+        list.innerHTML = dayNotes.length > 0 ? '' : '<p style="color:#888; font-size:14px; text-align:center; padding:20px;">No entries for this date.</p>';
+        
+        dayNotes.forEach(n => {
+            const isItemEvent = n.isEvent || n.eventTime;
+            const eventInfo = n.eventTime ? `<span class="event-badge">Event @ ${n.eventTime}</span>` : '';
+            const btnLabel = isItemEvent ? "Edit Event" : "Edit Note";
+            
+            list.innerHTML += `
+                <div class="modal-note-card">
+                    <div style="float:right; display:flex; gap:5px;">
+                        <button class="btn-small btn-del" style="width:auto; padding:4px 8px;" onclick="deleteFromModal(${n.id})">Delete</button>
+                    </div>
+                    ${eventInfo}
+                    <strong>${n.title}</strong>
+                    <p>${n.text}</p>
+                    <span class="ts">Updated: ${n.updated || n.created}</span>
+                    <button class="btn-small btn-edit" style="margin-top:10px; width:auto; display:inline-block; padding:4px 8px;" onclick="editFromModal(${n.id}, ${isItemEvent})">${btnLabel}</button>
+                </div>`;
         });
+    }
 
-        if (totalUsed > pay) {
-            res.innerHTML = `<div class="error">⚠️ Total ($${totalUsed.toFixed(2)}) exceeds paycheck!</div>`;
+    function editFromModal(id, isEvent) {
+        closeDateModal();
+        if (isEvent) {
+            openTab('events');
+            editNote(id);
+        } else {
+            openTab('notes');
+            editNote(id);
+        }
+    }
+
+    function deleteFromModal(id) {
+        if(!confirm("Delete this entry?")) return;
+        let notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        localStorage.setItem('cakeWayNotes', JSON.stringify(notes.filter(n => n.id != id)));
+        refreshModalList();
+        renderCalendar();
+        renderNotes();
+        if (document.getElementById('events').classList.contains('active')) renderEventOnlyTab();
+    }
+
+    function saveReminderFromModal() {
+        const title = document.getElementById('modalTitle').value;
+        const text = document.getElementById('modalText').value;
+        const time = document.getElementById('modalTime').value;
+        if(!title || !text) { alert("Please fill Title and Details"); return; }
+
+        let notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        const ts = new Date().toLocaleString();
+        notes.push({
+            id: Date.now(),
+            title: title,
+            text: text,
+            eventTime: time,
+            dateKey: currentModalDateKey,
+            created: ts,
+            updated: ts,
+            isEvent: true 
+        });
+        localStorage.setItem('cakeWayNotes', JSON.stringify(notes));
+        refreshModalList();
+        renderCalendar();
+        renderNotes();
+    }
+
+    function createEventFromTab() {
+        const title = document.getElementById('eventTabTitle').value;
+        const text = document.getElementById('eventTabText').value;
+        const dateVal = document.getElementById('eventTabDate').value;
+        const time = document.getElementById('eventTabTime').value;
+
+        if(!title || !text || !dateVal) { alert("Please fill Title, Details, and select a Date"); return; }
+
+        const d = new Date(dateVal + 'T00:00:00');
+        const dateKey = `${monthNames[d.getMonth()].substring(0,3)} ${d.getDate()}, ${d.getFullYear()}`;
+        
+        let notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        const ts = new Date().toLocaleString();
+        notes.push({
+            id: Date.now(),
+            title: title,
+            text: text,
+            eventTime: time,
+            dateKey: dateKey,
+            created: ts,
+            updated: ts,
+            isEvent: true 
+        });
+        localStorage.setItem('cakeWayNotes', JSON.stringify(notes));
+        
+        document.getElementById('eventTabTitle').value = "";
+        document.getElementById('eventTabText').value = "";
+        document.getElementById('eventTabDate').value = "";
+        document.getElementById('eventTabTime').value = "";
+        
+        renderEventOnlyTab();
+        renderCalendar();
+    }
+
+    function closeDateModal() { document.getElementById('dateModal').style.display = 'none'; }
+
+    function renderCalendar() {
+        const now = new Date();
+        const year = viewDate.getFullYear(), month = viewDate.getMonth();
+        document.getElementById('monthTitle').innerText = `${monthNames[month]} ${year}`;
+        const grid = document.getElementById('calGrid');
+        grid.innerHTML = '';
+        const firstDay = new Date(year, month, 1).getDay();
+        const days = new Date(year, month + 1, 0).getDate();
+        const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+
+        for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div class="cal-day empty"></div>`;
+        for (let d = 1; d <= days; d++) {
+            const isToday = (d === now.getDate() && month === now.getMonth() && year === now.getFullYear()) ? 'today' : '';
+            const isTarget = (targetHighlight && d === targetHighlight.d && month === targetHighlight.m && year === targetHighlight.y) ? 'target-date' : '';
+            
+            const monthShort = monthNames[viewDate.getMonth()].substring(0,3);
+            const dateKey = `${monthShort} ${d}, ${year}`;
+            const hasNote = notes.some(n => n.dateKey === dateKey) ? 'has-note' : '';
+            grid.innerHTML += `<div class="cal-day ${isToday} ${isTarget} ${hasNote}" onclick="openDateModal(${d})">${d}</div>`;
+        }
+    }
+
+    function renderEventOnlyTab() {
+        const list = document.getElementById('eventOnlyList');
+        const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        const eventOnly = notes.filter(n => n.isEvent || n.eventTime);
+        
+        if (eventOnly.length === 0) {
+            list.innerHTML = '<p style="text-align:center; color:#888; padding:20px;">No scheduled events found.</p>';
             return;
         }
 
-        res.innerHTML = `${html}</ul><hr style="border:0; border-top:1px solid #ddd;">
-            Total Allocated: $${totalUsed.toFixed(2)}<br>
-            <span style="color:#28a745;"><b>Remainder: $${(pay - totalUsed).toFixed(2)}</b></span>`;
-    }
-
-    // --- LOCAL STORAGE (BUDGET) ---
-    function saveBudgetData() {
-        const rows = [];
-        document.querySelectorAll('.input-group').forEach(group => {
-            rows.push({
-                name: group.querySelector('.c-name').value,
-                type: group.querySelector('.type-toggle').innerText,
-                val: group.querySelector('.c-val').value
-            });
-        });
-        const data = {
-            paycheck: document.getElementById('paycheck').value,
-            entries: rows
-        };
-        localStorage.setItem('cakeWayBudget', JSON.stringify(data));
-    }
-
-    function loadBudgetData() {
-        const saved = JSON.parse(localStorage.getItem('cakeWayBudget'));
-        if (!saved) return;
-        document.getElementById('paycheck').value = saved.paycheck;
-        if (saved.entries.length > 0) {
-            document.getElementById('rowsContainer').innerHTML = '';
-            saved.entries.forEach(e => addRow(e.name, e.type, e.val));
-        }
-    }
-
-    // --- NOTES SYSTEM ---
-    function saveNote() {
-        const title = document.getElementById('nTitle').value, text = document.getElementById('nText').value;
-        if(!title || !text) return;
-        const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
-        notes.push({ id: Date.now(), title, text });
-        localStorage.setItem('cakeWayNotes', JSON.stringify(notes));
-        document.getElementById('nTitle').value = ''; document.getElementById('nText').value = '';
-        renderNotes();
-    }
-
-    function downloadFile(filename, content) {
-        const blob = new Blob([content], { type: 'text/plain' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = filename + ".txt"; // Standard text file
-        link.click();
-    }
-
-    function downloadBulk() {
-        const boxes = document.querySelectorAll('.note-checkbox:checked');
-        if (boxes.length === 0) return alert("Select notes to export!");
-        const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
-        let output = "CAKEWAY EXPORT\n\n";
-        boxes.forEach(box => {
-            const n = notes.find(note => note.id == box.dataset.id);
-            if(n) output += `TITLE: ${n.title}\nCONTENT: ${n.text}\n-----------\n\n`;
-        });
-        downloadFile("CakeWay_Notes_Export", output);
-    }
-
-    function deleteNote(id) {
-        if(!confirm("Delete note?")) return;
-        let notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
-        notes = notes.filter(n => n.id !== id);
-        localStorage.setItem('cakeWayNotes', JSON.stringify(notes));
-        renderNotes();
-    }
-
-    function deleteSelected() {
-        const boxes = document.querySelectorAll('.note-checkbox:checked');
-        if (boxes.length === 0) return;
-        if (!confirm("Delete selected?")) return;
-        let notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
-        const ids = Array.from(boxes).map(b => parseInt(b.dataset.id));
-        notes = notes.filter(n => !ids.includes(n.id));
-        localStorage.setItem('cakeWayNotes', JSON.stringify(notes));
-        renderNotes();
-    }
-
-    function renderNotes() {
-        const list = document.getElementById('noteList');
-        const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
-        document.getElementById('bulkActions').style.display = notes.length > 0 ? 'flex' : 'none';
-        list.innerHTML = notes.slice().reverse().map(n => `
-            <div class="note-item">
-                <div class="note-header">
-                    <input type="checkbox" class="note-checkbox" data-id="${n.id}">
-                    <div style="flex:1"><strong>${n.title}</strong><p style="margin:5px 0; font-size:14px; color:#444;">${n.text}</p></div>
-                </div>
+        list.innerHTML = eventOnly.slice().reverse().map(e => `
+            <div class="note-item" style="border-left: 4px solid #007bff;">
+                <span class="event-badge">Date: ${e.dateKey} @ ${e.eventTime || 'All Day'}</span>
+                <div style="margin-top:5px;"><strong>${e.title}</strong></div>
+                <p style="font-size:14px; margin:5px 0;">${e.text}</p>
                 <div class="note-actions">
-                    <button class="btn-small btn-dl" onclick="downloadFile('${n.title}', 'TITLE: ${n.title}\\n\\n${n.text}')">Save</button>
-                    <button class="btn-small btn-del" onclick="deleteNote(${n.id})">Delete</button>
+                    <button class="btn-small btn-edit" onclick="editFromModal(${e.id}, true)">Edit</button>
+                    <button class="btn-small btn-dl" onclick='downloadAsICS(${JSON.stringify(e)})'>Add to Calendar</button>
+                    <button class="btn-small btn-del" onclick="deleteFromModal(${e.id})">Delete</button>
                 </div>
             </div>
         `).join('');
     }
 
+    // --- NOTES SYSTEM ---
+    function saveNote() {
+        const title = document.getElementById('nTitle').value, textInput = document.getElementById('nText');
+        const text = textInput.value;
+        const editId = document.getElementById('editNoteId').value;
+        if(!title || !text) return;
+        
+        let notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        const fullNow = new Date();
+        const timestamp = fullNow.toLocaleString();
+        
+        if(editId) {
+            notes = notes.map(n => n.id == editId ? { ...n, title, text, updated: timestamp } : n);
+            cancelEdit();
+        } else {
+            const dateKey = `${monthNames[fullNow.getMonth()].substring(0,3)} ${fullNow.getDate()}, ${fullNow.getFullYear()}`;
+            notes.push({ 
+                id: Date.now(), 
+                title, 
+                text, 
+                created: timestamp, 
+                updated: timestamp, 
+                dateKey: dateKey,
+                isEvent: false 
+            });
+        }
+        localStorage.setItem('cakeWayNotes', JSON.stringify(notes));
+        document.getElementById('nTitle').value = ''; document.getElementById('nText').value = '';
+        renderNotes();
+    }
+
+    function editNote(id) {
+        const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        const n = notes.find(x => x.id == id);
+        document.getElementById('nTitle').value = n.title;
+        document.getElementById('nText').value = n.text;
+        document.getElementById('editNoteId').value = n.id;
+        document.getElementById('btn-save-note').innerText = "Update Entry";
+        document.getElementById('btn-cancel-edit').style.display = "block";
+        window.scrollTo(0,0);
+    }
+
+    function cancelEdit() {
+        document.getElementById('editNoteId').value = "";
+        document.getElementById('nTitle').value = "";
+        document.getElementById('nText').value = "";
+        document.getElementById('btn-save-note').innerText = "Save Note";
+        document.getElementById('btn-cancel-edit').style.display = "none";
+    }
+
+    function deleteIndividual(id) {
+        if(!confirm("Delete this?")) return;
+        let notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        localStorage.setItem('cakeWayNotes', JSON.stringify(notes.filter(n => n.id != id)));
+        renderNotes();
+    }
+
+    function updateBulkUI() {
+        const checked = document.querySelectorAll('.note-checkbox:checked').length;
+        document.getElementById('bulkToolbar').style.display = checked > 0 ? 'flex' : 'none';
+    }
+
+    function deleteSelected() {
+        if(!confirm("Delete selected items?")) return;
+        const ids = Array.from(document.querySelectorAll('.note-checkbox:checked')).map(cb => cb.dataset.id);
+        let notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        localStorage.setItem('cakeWayNotes', JSON.stringify(notes.filter(n => !ids.includes(n.id.toString()))));
+        renderNotes();
+    }
+
+    function downloadSelected() {
+        const ids = Array.from(document.querySelectorAll('.note-checkbox:checked')).map(cb => cb.dataset.id);
+        let notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        let output = "CAKEWAY EXPORT\n\n";
+        notes.filter(n => ids.includes(n.id.toString())).forEach(n => {
+            output += `TITLE: ${n.title}\nCREATED: ${n.created}\nCONTENT: ${n.text}\n\n----------\n\n`;
+        });
+        downloadFile("Selected_Entries", output);
+    }
+
+    function downloadAll() {
+        const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        let output = "ALL CAKEWAY DATA\n\n";
+        notes.forEach(n => {
+            output += `TITLE: ${n.title}\nCONTENT: ${n.text}\n\n`;
+        });
+        downloadFile("All_CakeWay_Data", output);
+    }
+
+    function deleteAll() {
+        if(confirm("PURGE ALL DATA?")) {
+            localStorage.setItem('cakeWayNotes', '[]');
+            renderNotes();
+        }
+    }
+
+    function renderNotes() {
+        const list = document.getElementById('noteList');
+        const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        document.getElementById('globalActions').style.display = notes.length > 0 ? 'block' : 'none';
+        document.getElementById('bulkToolbar').style.display = 'none';
+
+        const regularNotes = notes.filter(n => !n.isEvent);
+
+        list.innerHTML = regularNotes.slice().reverse().map(n => `
+            <div class="note-item" id="note-${n.id}">
+                <div class="note-header">
+                    <input type="checkbox" class="note-checkbox" data-id="${n.id}" onchange="updateBulkUI()">
+                    <div style="flex:1">
+                        <strong>${n.title}</strong>
+                        <p style="margin:5px 0; font-size:14px;">${n.text}</p>
+                    </div>
+                </div>
+                <div class="note-meta">
+                    Created: ${n.created}<br>
+                    <strong>Last Updated: ${n.updated || n.created}</strong>
+                </div>
+                <div class="note-actions">
+                    <button class="btn-small btn-edit" onclick="editNote(${n.id})">Edit</button>
+                    <button class="btn-small btn-dl" onclick="downloadFile('${n.title}', '${n.text}')">Save</button>
+                    <button class="btn-small btn-del" onclick="deleteIndividual(${n.id})">Delete</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // --- BUDGET SYSTEM ---
+    function addRow(n='', t='%', v='') {
+        const div = document.createElement('div');
+        div.className = 'input-group';
+        div.innerHTML = `<input type="text" class="c-name" placeholder="Name" value="${n}" oninput="saveBudgetData()" style="flex:2">
+            <div class="type-toggle" onclick="this.innerText=this.innerText==='%'?'$':'%';saveBudgetData()">${t}</div>
+            <input type="number" class="c-val" placeholder="Val" value="${v}" oninput="saveBudgetData()" style="flex:1.5">
+            <button onclick="this.parentElement.remove();saveBudgetData()" style="background:none;color:red;font-size:20px;border:none;cursor:pointer;">×</button>`;
+        document.getElementById('rowsContainer').appendChild(div);
+    }
+
+    function calculate() {
+        const pay = parseFloat(document.getElementById('paycheck').value) || 0;
+        let total = 0, html = '<b>Breakdown:</b><ul>';
+        document.querySelectorAll('.input-group').forEach(g => {
+            const val = parseFloat(g.querySelector('.c-val').value) || 0;
+            const amt = g.querySelector('.type-toggle').innerText === '%' ? pay * (val/100) : val;
+            total += amt;
+            html += `<li>${g.querySelector('.c-name').value || 'Item'}: $${amt.toFixed(2)}</li>`;
+        });
+        document.getElementById('results').innerHTML = html + `</ul><hr>Remainder: $${(pay-total).toFixed(2)}`;
+    }
+
+    function saveBudgetData() {
+        const rows = [];
+        document.querySelectorAll('.input-group').forEach(g => {
+            rows.push({ n: g.querySelector('.c-name').value, t: g.querySelector('.type-toggle').innerText, v: g.querySelector('.c-val').value });
+        });
+        localStorage.setItem('cakeWayBudget', JSON.stringify({ p: document.getElementById('paycheck').value, r: rows }));
+    }
+
     // Init
-    loadBudgetData();
+    const sb = JSON.parse(localStorage.getItem('cakeWayBudget'));
+    if(sb) { document.getElementById('paycheck').value = sb.p; sb.r.forEach(r => addRow(r.n, r.t, r.v)); }
+    else { addRow('Rent','$'); addRow('Savings','%'); }
+    
+    setInterval(() => {
+        const now = new Date();
+        document.getElementById('clockTime').innerText = now.toLocaleTimeString();
+        document.getElementById('clockDate').innerText = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }, 1000);
     renderNotes();
 </script>
 </body>
