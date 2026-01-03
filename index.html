@@ -5,72 +5,160 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CakeWay App Coding</title>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f0f2f5; margin: 0; padding: 15px; }
-        .app-container { background: white; max-width: 500px; margin: 0 auto; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        :root {
+            --bg-color: #0B6E4F;
+            --card-bg: #0B6E4F; 
+            --text-main: #ffffff;
+            --text-sec: #e0e0e0;
+            --border-color: rgba(255, 255, 255, 0.3);
+            --nav-bg: rgba(255, 255, 255, 0.1);
+            --cal-day-bg: rgba(255, 255, 255, 0.15);
+            --btn-bg: #D8A7B1;
+            --btn-text: #4B1F6F;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #053627; 
+            --card-bg: #053627;  
+            --text-main: #e4e6eb;
+            --text-sec: #b0b3b8;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --nav-bg: rgba(0, 0, 0, 0.2);
+            --cal-day-bg: rgba(0, 0, 0, 0.2);
+            --btn-bg: #4B1F6F; /* Swapped to Purple */
+            --btn-text: #D8A7B1; /* Swapped to Pink */
+        }
+
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg-color); margin: 0; padding: 15px; color: var(--text-main); transition: background 0.3s; }
+        .app-container { background: var(--card-bg); max-width: 500px; margin: 0 auto; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); position: relative; transition: background 0.3s; }
         
-        h2 { text-align: center; color: #1c1e21; margin-top: 0; font-weight: 800; letter-spacing: -0.5px; }
+        .toolbar-toggle { position: absolute; top: 15px; left: 15px; background: var(--btn-bg); border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 18px; color: var(--btn-text); z-index: 100; }
+        .system-toolbar { display: none; margin-top: 40px; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px; }
+        .system-toolbar.visible { display: block; }
+
+        .theme-toggle { position: absolute; top: 15px; right: 15px; background: var(--btn-bg); border: none; padding: 8px; border-radius: 50%; cursor: pointer; font-size: 16px; color: var(--btn-text); }
+
+        h2 { text-align: center; color: var(--text-main); margin-top: 0; font-weight: 800; letter-spacing: -0.5px; }
         
-        .nav { display: flex; background: #e4e6eb; border-radius: 8px; padding: 4px; margin-bottom: 20px; overflow-x: auto; }
-        .nav button { flex: 1; padding: 12px; border: none; background: transparent; border-radius: 6px; font-weight: bold; cursor: pointer; color: #666; font-size: 13px; white-space: nowrap; }
-        .nav button.active { background: white; color: #007bff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .nav { display: flex; background: var(--nav-bg); border-radius: 8px; padding: 4px; margin-bottom: 20px; overflow-x: auto; }
+        .nav button { flex: 1; padding: 12px; border: none; background: var(--btn-bg); border-radius: 6px; font-weight: bold; cursor: pointer; color: var(--btn-text); font-size: 13px; white-space: nowrap; margin: 2px; }
+        .nav button.active { background: rgba(255,255,255,0.9); color: #007bff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
         /* Modal Styling */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
-        .modal-content { background: white; width: 90%; max-width: 400px; max-height: 80vh; overflow-y: auto; border-radius: 12px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); position: relative; }
-        .modal-header { font-size: 20px; font-weight: bold; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: white; padding-bottom: 10px; z-index: 10; }
-        .close-modal { cursor: pointer; font-size: 24px; color: #888; }
+        .modal-content { background: var(--card-bg); width: 90%; max-width: 400px; max-height: 80vh; overflow-y: auto; border-radius: 12px; padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); position: relative; color: var(--text-main); }
+        .modal-header { font-size: 20px; font-weight: bold; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--card-bg); padding-bottom: 10px; z-index: 10; }
+        .close-modal { cursor: pointer; font-size: 24px; color: var(--text-sec); }
         
-        /* Event/Reminder Badge */
         .event-badge { background: #e7f3ff; color: #1877f2; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; display: inline-block; }
 
-        .modal-note-card { background: #f8f9fa; border-left: 4px solid #007bff; padding: 12px; margin-bottom: 15px; border-radius: 6px; }
-        .modal-note-card strong { display: block; margin-bottom: 5px; color: #1c1e21; }
-        .modal-note-card p { margin: 0; font-size: 14px; color: #444; line-height: 1.4; white-space: pre-wrap; }
-        .modal-note-card .ts { font-size: 11px; color: #888; display: block; margin-top: 8px; }
+        .modal-note-card { background: var(--cal-day-bg); border-left: 4px solid #007bff; padding: 12px; margin-bottom: 15px; border-radius: 6px; }
+        .modal-note-card strong { display: block; margin-bottom: 5px; color: var(--text-main); }
+        .modal-note-card p { margin: 0; font-size: 14px; color: var(--text-sec); line-height: 1.4; white-space: pre-wrap; }
+        .modal-note-card .ts { font-size: 11px; color: var(--text-sec); display: block; margin-top: 8px; }
 
-        /* Notes Styling */
-        .note-item { background: #fff; border: 1px solid #eee; padding: 15px; margin-top: 10px; border-radius: 8px; border-left: 4px solid #ddd; transition: background 0.5s; }
+        /* Notes & History Styling */
+        .note-item, .history-item { background: rgba(255,255,255,0.1); border: 1px solid var(--border-color); padding: 15px; margin-top: 10px; border-radius: 8px; border-left: 4px solid #ddd; color: var(--text-main); }
+        [data-theme="dark"] .note-item, [data-theme="dark"] .history-item { background: rgba(0,0,0,0.3); }
+        .history-item { border-left-color: #28a745; margin-top: 0; margin-bottom: 10px; }
         .note-header { display: flex; align-items: flex-start; gap: 10px; }
-        .note-checkbox { width: 18px; height: 18px; cursor: pointer; margin-top: 3px; }
-        .note-meta { font-size: 11px; color: #888; margin-top: 8px; line-height: 1.4; }
+        .note-checkbox, .hist-checkbox { width: 18px; height: 18px; cursor: pointer; margin-top: 3px; }
+        .note-meta { font-size: 11px; color: var(--text-sec); margin-top: 8px; line-height: 1.4; }
         .note-actions { display: flex; gap: 5px; margin-top: 10px; }
-        .btn-small { flex: 1; padding: 8px; font-size: 12px; font-weight: bold; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
-        .btn-edit { background: #fff3e0; color: #e65100; border-color: #ffe0b2; }
-        .btn-dl { background: #e8f5e9; color: #2e7d32; border-color: #c8e6c9; }
-        .btn-del { background: #ffebee; color: #c62828; border-color: #ffcdd2; }
+        .btn-small { flex: 1; padding: 8px; font-size: 12px; font-weight: bold; border-radius: 6px; cursor: pointer; border: 1px solid transparent; background: var(--btn-bg); color: var(--btn-text); }
         
-        .bulk-toolbar { display: none; background: #f8f9fa; padding: 12px; border-radius: 8px; border: 1px dashed #ccc; margin-top: 15px; gap: 8px; }
+        .bulk-toolbar { display: none; background: var(--cal-day-bg); padding: 12px; border-radius: 8px; border: 1px dashed var(--border-color); margin-top: 15px; gap: 8px; }
 
         /* Calendar Styles */
-        .clock-container { text-align: center; background: #007bff; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .clock-container { text-align: center; background: transparent; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
         .clock-time { font-size: 36px; font-weight: 700; }
         .clock-date { font-size: 14px; }
         .cal-controls { margin-bottom: 15px; }
         .year-jump-row { display: flex; justify-content: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
-        .jump-btn { background: #f0f2f5; color: #555; padding: 5px 8px; font-size: 11px; border-radius: 4px; border: 1px solid #ddd; min-width: 40px; cursor: pointer; }
+        .jump-btn { background: var(--btn-bg); color: var(--btn-text); padding: 5px 8px; font-size: 11px; border-radius: 4px; border: 1px solid var(--border-color); min-width: 40px; cursor: pointer; }
         .calendar-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .cal-btn { background: #e4e6eb; border: none; padding: 5px 15px; border-radius: 6px; font-size: 18px; cursor: pointer; }
-        .btn-today { background: #007bff; color: white; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; border: none; cursor: pointer; }
-        .month-title { font-weight: bold; font-size: 18px; }
+        .cal-btn { background: var(--btn-bg); color: var(--btn-text); border: none; padding: 5px 15px; border-radius: 6px; font-size: 18px; cursor: pointer; }
+        .btn-today { background: var(--btn-bg); color: var(--btn-text); padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; border: none; cursor: pointer; }
+        .month-title { font-weight: bold; font-size: 18px; color: var(--text-main); }
         .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; margin-top: 10px; }
-        .cal-header { font-weight: bold; color: #555; font-size: 11px; }
-        .cal-day { height: 40px; display: flex; align-items: center; justify-content: center; background: #f8f9fa; border-radius: 6px; font-size: 14px; cursor: pointer; position: relative; }
-        .cal-day.today { background: #007bff; color: white; font-weight: bold; }
+        .cal-header { font-weight: bold; color: var(--text-sec); font-size: 11px; }
+        .cal-day { height: 40px; display: flex; align-items: center; justify-content: center; background: var(--cal-day-bg); border-radius: 6px; font-size: 14px; cursor: pointer; position: relative; border: 2px solid transparent; color: var(--text-main); }
+        .cal-day.today { background: var(--btn-bg); color: var(--btn-text); font-weight: bold; }
+        .cal-day.selected { border-color: var(--btn-bg); background: rgba(231, 243, 255, 0.3); color: white; }
         .cal-day.has-note::after { content: '●'; font-size: 8px; color: #007bff; position: absolute; bottom: 2px; }
         .cal-day.empty { background: transparent; cursor: default; }
-        .cal-day.target-date { border: 2px solid #ffc107; box-shadow: inset 0 0 5px rgba(255,193,7,0.5); }
-        .cal-day.target-date::before { content: 'TARGET'; position: absolute; top: -12px; font-size: 7px; background: #ffc107; color: black; padding: 1px 3px; border-radius: 3px; font-weight: bold; }
+        .cal-day.target-date { border: 2px solid #ffc107; }
 
-        /* Budget Styles */
-        .input-group { display: flex; gap: 5px; margin-bottom: 10px; align-items: center; }
-        input, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
-        .type-toggle { background: #f8f9fa; border: 1px solid #ddd; border-radius: 8px; padding: 10px; cursor: pointer; font-weight: bold; width: 45px; text-align: center; color: #007bff; }
-        .btn-main { width: 100%; padding: 15px; background: #007bff; color: white; margin-top: 10px; font-size: 16px; border: none; font-weight: bold; border-radius: 8px; cursor: pointer; }
-        .btn-add { background: #e4e6eb; color: #333; width: 100%; padding: 12px; margin-top: 5px; border: none; font-weight: bold; border-radius: 8px; cursor: pointer; }
-        #results { margin-top: 20px; padding: 15px; border-radius: 8px; background: #f8f9fa; border-left: 5px solid #007bff; }
+        /* Transparent Input Styles */
+        .input-group { display: flex; gap: 5px; margin-bottom: 10px; align-items: center; position: relative; }
+        input, textarea, select { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid var(--border-color); 
+            border-radius: 8px; 
+            font-size: 16px; 
+            box-sizing: border-box; 
+            background: rgba(255, 255, 255, 0.2); 
+            color: white; 
+            backdrop-filter: blur(2px);
+        }
+        input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, 0.7); }
+        [data-theme="dark"] input, [data-theme="dark"] textarea, [data-theme="dark"] select { background: rgba(0, 0, 0, 0.2); }
+        
+        .type-toggle { background: rgba(255, 255, 255, 0.1); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; cursor: pointer; font-weight: bold; width: 45px; text-align: center; color: white; }
+        .btn-main { width: 100%; padding: 15px; background: var(--btn-bg); color: var(--btn-text); margin-top: 10px; font-size: 16px; border: none; font-weight: bold; border-radius: 8px; cursor: pointer; }
+        .btn-add { background: var(--btn-bg); color: var(--btn-text); width: 100%; padding: 12px; margin-top: 5px; border: none; font-weight: bold; border-radius: 8px; cursor: pointer; }
+        .btn-inline-submit { width: auto; background: var(--btn-bg); color: var(--btn-text); border: none; border-radius: 8px; padding: 10px 15px; cursor: pointer; font-size: 18px; font-weight: bold; }
+        
+        #results { 
+            margin-top: 20px; 
+            padding: 15px; 
+            border-radius: 8px; 
+            background: rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(4px);
+        }
+        
+        .history-section { margin-top: 30px; border-top: 2px solid var(--border-color); padding-top: 20px; }
+        .history-scrollbox { max-height: 300px; overflow-y: auto; padding-right: 5px; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; background: rgba(0,0,0,0.1); }
+        .selection-scrollbox { max-height: 200px; overflow-y: auto; margin-top: 10px; border: 2px solid #007bff; border-radius: 8px; padding: 10px; background: rgba(0,0,0,0.2); display: none; }
+        .history-controls { display: flex; gap: 5px; margin-top: 15px; flex-wrap: wrap; }
+
+        /* Expenses Styling */
+        .category-item { background: rgba(255, 255, 255, 0.1); border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+        .category-header { padding: 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; background: rgba(255, 255, 255, 0.05); font-weight: bold; }
+        .category-content { display: none; padding: 15px; border-top: 1px solid var(--border-color); }
+        .category-content.active { display: block; }
+        .insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; padding: 8px; background: rgba(0,0,0,0.2); border-radius: 6px; font-size: 10px; color: var(--text-sec); }
+        .insight-item { border-right: 1px solid var(--border-color); padding: 2px; }
+        .insight-item:last-child { border-right: none; }
+
+        /* Dropdown Naming Feature */
+        .name-wrapper { position: relative; flex: 2; display: flex; align-items: center; }
+        .dropdown-arrow { position: absolute; right: 10px; cursor: pointer; color: var(--text-sec); font-size: 12px; pointer-events: auto; }
+        .dropdown-arrow:active { opacity: 0.5; }
+        .expense-dropdown { display: none; position: absolute; top: 100%; left: 0; width: 220px; background: #fff; color: #333; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 500; padding: 5px 0; }
+        [data-theme="dark"] .expense-dropdown { background: #1a1a1a; color: #eee; border: 1px solid var(--border-color); }
+        .name-wrapper:hover .expense-dropdown, .dropdown-arrow:active + .expense-dropdown { display: block; }
+        .drop-cat { padding: 8px 15px; font-weight: bold; font-size: 13px; border-bottom: 1px solid #eee; position: relative; }
+        [data-theme="dark"] .drop-cat { border-bottom-color: #333; }
+        .drop-cat:hover { background: rgba(0,0,0,0.05); }
+        .sub-menu { display: none; position: absolute; left: 100%; top: 0; width: 180px; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-radius: 8px; }
+        [data-theme="dark"] .sub-menu { background: #1a1a1a; border: 1px solid var(--border-color); }
+        .drop-cat:hover .sub-menu { display: block; }
+        .drop-item { padding: 8px 15px; font-weight: normal; font-size: 12px; cursor: pointer; }
+        .drop-item:hover { background: #007bff; color: white; }
+
+        /* Occurrence Toggle */
+        .occurrence-toggle-container { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-color); }
+        .switch { position: relative; display: inline-block; width: 34px; height: 20px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 20px; }
+        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #D8A7B1; }
+        input:checked + .slider:before { transform: translateX(14px); }
     </style>
 </head>
 <body>
@@ -82,9 +170,11 @@
             <span class="close-modal" onclick="closeDateModal()">&times;</span>
         </div>
         <div id="modalNoteList"></div>
-        <div style="border-top: 1px solid #eee; padding-top: 15px; margin-top: 10px;">
-            <label style="font-size: 12px; font-weight: bold; color: #666;">Create Reminder / Event</label>
-            <input type="text" id="modalTitle" placeholder="Title (e.g. Lunch)" style="margin: 8px 0;">
+        <div style="border-top: 1px solid var(--border-color); padding-top: 15px; margin-top: 10px;">
+            <label style="font-size: 12px; font-weight: bold; color: var(--text-sec);">Create Reminder / Event</label>
+            <div class="input-group">
+                <input type="text" id="modalTitle" placeholder="Title (e.g. Lunch)">
+            </div>
             <textarea id="modalText" placeholder="Details..." rows="2" style="margin-bottom: 8px;"></textarea>
             <input type="time" id="modalTime" style="margin-bottom: 10px;">
             <button class="btn-main" id="modalSaveBtn" onclick="saveReminderFromModal()">Save to Calendar</button>
@@ -93,22 +183,75 @@
 </div>
 
 <div class="app-container">
-    <h2>CakeWay</h2>
+    <button class="toolbar-toggle" onclick="toggleToolbar()">☰</button>
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">🌙</button>
+    <h2 style="color: white;">CakeWay</h2>
     
-    <div class="nav">
-        <button onclick="openTab('budget')" id="btn-budget" class="active">Budget</button>
-        <button onclick="openTab('calendar')" id="btn-calendar">Calendar</button>
-        <button onclick="openTab('events')" id="btn-events">Events</button>
-        <button onclick="openTab('notes')" id="btn-notes">Notes</button>
+    <div id="mainToolbar" class="system-toolbar">
+        <div class="nav">
+            <button onclick="openTab('budget')" id="btn-budget" class="active">Budget</button>
+            <button onclick="openTab('expenses')" id="btn-expenses">Expenses</button>
+            <button onclick="openTab('calendar')" id="btn-calendar">Calendar</button>
+            <button onclick="openTab('events')" id="btn-events">Events</button>
+            <button onclick="openTab('notes')" id="btn-notes">Notes</button>
+        </div>
     </div>
 
     <div id="budget" class="tab-content active">
-        <label><b>Paycheck Amount</b></label>
-        <input type="number" id="paycheck" placeholder="Enter total amount ($)" oninput="saveBudgetData()">
+        <div style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+            <div style="flex: 2; min-width: 150px;">
+                <label style="color: white; font-size: 12px;"><b>Paycheck Amount</b></label>
+                <input type="number" id="paycheck" placeholder="Enter amount ($)" oninput="saveBudgetData()">
+            </div>
+            <div style="flex: 1; min-width: 120px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                    <label style="color: var(--text-sec); font-size: 11px; font-weight: bold;">OCCURRENCE</label>
+                    <label class="switch">
+                        <input type="checkbox" id="occToggle" checked onchange="toggleOccurrence(this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <select id="payCycle" style="padding: 12px; font-size: 13px;" onchange="localStorage.setItem('cakeWayPayCycle', this.value)">
+                    <option value="Daily">Daily</option>
+                    <option value="Weekly">Weekly</option>
+                    <option value="Bi-Weekly">Bi-Weekly</option>
+                    <option value="Monthly">Monthly</option>
+                    <option value="Quarterly">Quarterly</option>
+                    <option value="Annually">Annually</option>
+                </select>
+            </div>
+        </div>
         <div id="rowsContainer" style="margin-top: 15px;"></div>
         <button class="btn-add" onclick="addRow()">+ Add New Entry</button>
         <button class="btn-main" onclick="calculate()">Calculate Totals</button>
         <div id="results"></div>
+
+        <div class="history-section">
+            <h3 style="color: white;">Budget History</h3>
+            <div class="history-scrollbox" id="historyBox">
+                <div id="historyList"></div>
+            </div>
+
+            <div id="selectionBox" class="selection-scrollbox">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <p style="font-size: 12px; font-weight: bold; color: #007bff; margin: 0;">Selected Items Preview (<span id="selCountBadge">0</span>):</p>
+                    <button class="btn-small btn-del" style="width: auto; padding: 4px 10px;" onclick="deleteSelectedHistory()">Delete All Selected</button>
+                </div>
+                <div id="selectedHistoryList"></div>
+            </div>
+
+            <div class="history-controls">
+                <button class="btn-small btn-del" id="btn-del-selected-hist" style="display:none;" onclick="deleteSelectedHistory()">Delete Selected</button>
+                <button class="btn-small btn-edit" id="btn-unselect-hist" style="display:none;" onclick="unselectAllHistory()">Unselect All</button>
+                <button class="btn-small btn-del" id="btn-purge-hist" style="display:none; background:transparent; color: #eee;" onclick="purgeHistory()">Purge All</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="expenses" class="tab-content">
+        <h3 style="color: white; text-align: center;">Expenses</h3>
+        <div id="expenseCategories">
+            </div>
     </div>
 
     <div id="calendar" class="tab-content">
@@ -117,11 +260,11 @@
             <div id="clockDate" class="clock-date">Loading...</div>
         </div>
         
-        <div style="background: #fff; border: 1px solid #ddd; padding: 12px; border-radius: 8px; margin-bottom: 15px;">
-            <label style="font-size: 12px; font-weight: bold; color: #666; display: block; margin-bottom: 5px;">Time Travel Search</label>
+        <div style="background: var(--cal-day-bg); border: 1px solid var(--border-color); padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+            <label style="font-size: 12px; font-weight: bold; color: var(--text-sec); display: block; margin-bottom: 5px;">Time Travel Search (From Selection)</label>
             <div style="display: flex; gap: 5px; align-items: center;">
                 <input type="number" id="jumpVal" placeholder="#" style="flex: 0.8; padding: 8px;">
-                <select id="jumpUnit" style="flex: 1.2; padding: 8px; border-radius: 8px; border: 1px solid #ddd;">
+                <select id="jumpUnit" style="flex: 1.2; padding: 8px; border-radius: 8px;">
                     <option value="days">Days</option>
                     <option value="weeks">Weeks</option>
                     <option value="months">Months</option>
@@ -151,25 +294,28 @@
             </div>
         </div>
         <div class="calendar-grid">
-            <div class="cal-header">SUN</div><div class="cal-header">MON</div><div class="cal-header">TUE</div>
-            <div class="cal-header">WED</div><div class="cal-header">THU</div><div class="cal-header">FRI</div><div class="cal-header">SAT</div>
+            <div class="cal-header" style="color: white;">SUN</div><div class="cal-header" style="color: white;">MON</div><div class="cal-header" style="color: white;">TUE</div>
+            <div class="cal-header" style="color: white;">WED</div><div class="cal-header" style="color: white;">THU</div><div class="cal-header" style="color: white;">FRI</div><div class="cal-header" style="color: white;">SAT</div>
         </div>
         <div id="calGrid" class="calendar-grid"></div>
+        <div id="calPreviewArea" style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px;"></div>
     </div>
 
     <div id="events" class="tab-content">
-        <h3 style="margin-top:0;">Manage Events</h3>
-        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #eee;">
-            <label style="font-size: 12px; font-weight: bold; color: #666;">Quick Create Event</label>
-            <input type="text" id="eventTabTitle" placeholder="Event Name" style="margin: 8px 0;">
+        <h3 style="margin-top:0; color: white;">Manage Events</h3>
+        <div style="background: var(--cal-day-bg); padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid var(--border-color);">
+            <label style="font-size: 12px; font-weight: bold; color: var(--text-sec);">Quick Create Event</label>
+            <div class="input-group">
+                <input type="text" id="eventTabTitle" placeholder="Event Name">
+            </div>
             <textarea id="eventTabText" placeholder="Details..." rows="2" style="margin-bottom: 8px;"></textarea>
-            <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+            <div style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
                 <input type="date" id="eventTabDate" style="flex: 1.5;">
                 <input type="time" id="eventTabTime" style="flex: 1;">
             </div>
-            <button class="btn-main" onclick="createEventFromTab()" style="background: #007bff; margin-top: 0;">Create Event</button>
+            <button class="btn-main" onclick="createEventFromTab()" style="margin-top: 0;">Create Event</button>
         </div>
-        <h3 style="font-size: 16px;">Upcoming Events</h3>
+        <h3 style="font-size: 16px; color: white;">Upcoming Events</h3>
         <div id="eventOnlyList"></div>
     </div>
 
@@ -177,7 +323,7 @@
         <input type="hidden" id="editNoteId" value="">
         <input type="text" id="nTitle" placeholder="Title (e.g. Doctor Appt)">
         <textarea id="nText" placeholder="Write details here..." rows="3" style="margin-top:8px;"></textarea>
-        <button id="btn-save-note" class="btn-main" style="background:#28a745" onclick="saveNote()">Save Note</button>
+        <button id="btn-save-note" class="btn-main" onclick="saveNote()">Save Note</button>
         <button id="btn-cancel-edit" class="btn-add" style="display:none;" onclick="cancelEdit()">Cancel Edit</button>
 
         <div id="bulkToolbar" class="bulk-toolbar">
@@ -187,9 +333,9 @@
 
         <div id="noteList"></div>
 
-        <div id="globalActions" style="margin-top:20px; display:none; border-top:1px solid #eee; padding-top:10px;">
+        <div id="globalActions" style="margin-top:20px; display:none; border-top:1px solid var(--border-color); padding-top:10px;">
             <button class="btn-small btn-dl" style="width:100%; margin-bottom:5px;" onclick="downloadAll()">Export All Notes (.txt)</button>
-            <button class="btn-small btn-del" style="width:100%; background:#fff;" onclick="deleteAll()">Purge All Notes</button>
+            <button class="btn-small btn-del" style="width:100%;" onclick="deleteAll()">Purge All Notes</button>
         </div>
     </div>
 </div>
@@ -198,7 +344,25 @@
     const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     let viewDate = new Date();
     let currentModalDateKey = "";
-    let targetHighlight = null; // Stores target search date
+    let targetHighlight = null;
+    let selectedDate = null;
+
+    function toggleToolbar() {
+        const toolbar = document.getElementById('mainToolbar');
+        toolbar.classList.toggle('visible');
+    }
+
+    function toggleTheme() {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        document.getElementById('themeBtn').innerText = next === 'dark' ? '☀️' : '🌙';
+        localStorage.setItem('cakeWayTheme', next);
+    }
+
+    const savedTheme = localStorage.getItem('cakeWayTheme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    document.getElementById('themeBtn').innerText = savedTheme === 'dark' ? '☀️' : '🌙';
 
     function openTab(name) {
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
@@ -207,23 +371,23 @@
         document.getElementById('btn-' + name).classList.add('active');
         if(name === 'calendar') renderCalendar();
         if(name === 'events') renderEventOnlyTab();
+        if(name === 'budget') renderHistory();
+        if(name === 'expenses') renderExpenses();
     }
 
     function jumpToTime(direction) {
         const val = parseInt(document.getElementById('jumpVal').value);
         const unit = document.getElementById('jumpUnit').value;
         if (isNaN(val)) return;
-
+        const start = selectedDate ? new Date(selectedDate.y, selectedDate.m, selectedDate.d) : new Date();
         const multiplier = direction === 'back' ? -1 : 1;
-        const newDate = new Date(viewDate);
-        
-        if (unit === 'days') newDate.setDate(newDate.getDate() + (val * multiplier));
-        if (unit === 'weeks') newDate.setDate(newDate.getDate() + (val * 7 * multiplier));
-        if (unit === 'months') newDate.setMonth(newDate.getMonth() + (val * multiplier));
-        if (unit === 'years') newDate.setFullYear(newDate.getFullYear() + (val * multiplier));
-
-        viewDate = new Date(newDate);
-        targetHighlight = { d: newDate.getDate(), m: newDate.getMonth(), y: newDate.getFullYear() };
+        if (unit === 'days') start.setDate(start.getDate() + (val * multiplier));
+        if (unit === 'weeks') start.setDate(start.getDate() + (val * 7 * multiplier));
+        if (unit === 'months') start.setMonth(start.getMonth() + (val * multiplier));
+        if (unit === 'years') start.setFullYear(start.getFullYear() + (val * multiplier));
+        viewDate = new Date(start);
+        targetHighlight = { d: start.getDate(), m: start.getMonth(), y: start.getFullYear() };
+        selectedDate = { d: start.getDate(), m: start.getMonth(), y: start.getFullYear() };
         renderCalendar();
     }
 
@@ -241,21 +405,8 @@
         const day = dateParts[1].replace(',', '').padStart(2, '0');
         const year = dateParts[2];
         const time = (event.eventTime || "09:00").replace(':', '');
-        
         const dateStr = `${year}${month.toString().padStart(2, '0')}${day}T${time}00`;
-        
-        const icsContent = [
-            "BEGIN:VCALENDAR",
-            "VERSION:2.0",
-            "BEGIN:VEVENT",
-            `DTSTART:${dateStr}`,
-            `DTEND:${dateStr}`,
-            `SUMMARY:${event.title}`,
-            `DESCRIPTION:${event.text}`,
-            "END:VEVENT",
-            "END:VCALENDAR"
-        ].join("\n");
-
+        const icsContent = ["BEGIN:VCALENDAR","VERSION:2.0","BEGIN:VEVENT",`DTSTART:${dateStr}`,`DTEND:${dateStr}`,`SUMMARY:${event.title}`,`DESCRIPTION:${event.text}`,"END:VEVENT","END:VCALENDAR"].join("\n");
         const blob = new Blob([icsContent], { type: 'text/calendar' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -265,56 +416,50 @@
 
     function changeMonth(o) { targetHighlight = null; viewDate.setMonth(viewDate.getMonth() + o); renderCalendar(); }
     function changeYear(o) { targetHighlight = null; viewDate.setFullYear(viewDate.getFullYear() + o); renderCalendar(); }
-    function jumpToToday() { targetHighlight = null; viewDate = new Date(); renderCalendar(); }
+    function jumpToToday() { targetHighlight = null; selectedDate = null; viewDate = new Date(); renderCalendar(); }
+
+    function handleDateClick(day) {
+        selectedDate = { d: day, m: viewDate.getMonth(), y: viewDate.getFullYear() };
+        renderCalendar();
+    }
 
     function openDateModal(day) {
         const year = viewDate.getFullYear();
         const monthShort = monthNames[viewDate.getMonth()].substring(0,3);
         currentModalDateKey = `${monthShort} ${day}, ${year}`;
-        
         document.getElementById('modalDateTitle').innerText = currentModalDateKey;
         document.getElementById('modalTitle').value = "";
         document.getElementById('modalText').value = "";
         document.getElementById('modalTime').value = "";
-        
         refreshModalList();
         document.getElementById('dateModal').style.display = 'flex';
     }
 
     function refreshModalList() {
         const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
-        const dayNotes = notes.filter(n => n.dateKey === currentModalDateKey);
         const list = document.getElementById('modalNoteList');
-        list.innerHTML = dayNotes.length > 0 ? '' : '<p style="color:#888; font-size:14px; text-align:center; padding:20px;">No entries for this date.</p>';
-        
-        dayNotes.forEach(n => {
-            const isItemEvent = n.isEvent || n.eventTime;
-            const eventInfo = n.eventTime ? `<span class="event-badge">Event @ ${n.eventTime}</span>` : '';
-            const btnLabel = isItemEvent ? "Edit Event" : "Edit Note";
-            
-            list.innerHTML += `
-                <div class="modal-note-card">
-                    <div style="float:right; display:flex; gap:5px;">
-                        <button class="btn-small btn-del" style="width:auto; padding:4px 8px;" onclick="deleteFromModal(${n.id})">Delete</button>
-                    </div>
-                    ${eventInfo}
-                    <strong>${n.title}</strong>
-                    <p>${n.text}</p>
-                    <span class="ts">Updated: ${n.updated || n.created}</span>
-                    <button class="btn-small btn-edit" style="margin-top:10px; width:auto; display:inline-block; padding:4px 8px;" onclick="editFromModal(${n.id}, ${isItemEvent})">${btnLabel}</button>
-                </div>`;
-        });
+        const now = new Date();
+        const todayKey = `${monthNames[now.getMonth()].substring(0,3)} ${now.getDate()}, ${now.getFullYear()}`;
+        const todayNotes = notes.filter(n => n.dateKey === todayKey);
+        const selectedNotes = (currentModalDateKey !== todayKey) ? notes.filter(n => n.dateKey === currentModalDateKey) : [];
+        let html = '';
+        html += `<div style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; margin-bottom: 15px; border: 1px solid var(--border-color);">
+                    <div style="font-size: 12px; font-weight: bold; color: #D8A7B1; margin-bottom: 10px; text-transform: uppercase;">Today's Persistent List (${todayKey})</div>`;
+        if (todayNotes.length === 0) { html += '<p style="color:var(--text-sec); font-size:12px; font-style: italic;">No entries for today.</p>'; } 
+        else { todayNotes.forEach(n => { const eventInfo = n.eventTime ? `<span class="event-badge">Event @ ${n.eventTime}</span>` : ''; html += `<div class="modal-note-card" style="border-left-color: #D8A7B1;">${eventInfo}<strong>${n.title}</strong><p>${n.text}</p><button class="btn-small btn-del" style="margin-top:5px; width:auto; padding:4px 8px;" onclick="deleteFromModal(${n.id})">Delete</button></div>`; }); }
+        html += `</div>`;
+        if (currentModalDateKey !== todayKey) {
+            html += `<div style="font-size: 12px; font-weight: bold; color: var(--text-sec); margin-bottom: 10px; text-transform: uppercase;">Selected Date: ${currentModalDateKey}</div>`;
+            if (selectedNotes.length === 0) { html += '<p style="color:var(--text-sec); font-size:14px; text-align:center; padding:10px;">No entries for this date.</p>'; } 
+            else { selectedNotes.forEach(n => { const eventInfo = n.eventTime ? `<span class="event-badge">Event @ ${n.eventTime}</span>` : ''; html += `<div class="modal-note-card">${eventInfo}<strong>${n.title}</strong><p>${n.text}</p><button class="btn-small btn-del" style="margin-top:5px; width:auto; padding:4px 8px;" onclick="deleteFromModal(${n.id})">Delete</button></div>`; }); }
+        }
+        list.innerHTML = html;
     }
 
     function editFromModal(id, isEvent) {
         closeDateModal();
-        if (isEvent) {
-            openTab('events');
-            editNote(id);
-        } else {
-            openTab('notes');
-            editNote(id);
-        }
+        if (isEvent) { openTab('events'); editNote(id); } 
+        else { openTab('notes'); editNote(id); }
     }
 
     function deleteFromModal(id) {
@@ -328,61 +473,26 @@
     }
 
     function saveReminderFromModal() {
-        const title = document.getElementById('modalTitle').value;
-        const text = document.getElementById('modalText').value;
-        const time = document.getElementById('modalTime').value;
+        const title = document.getElementById('modalTitle').value, text = document.getElementById('modalText').value, time = document.getElementById('modalTime').value;
         if(!title || !text) { alert("Please fill Title and Details"); return; }
-
         let notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
         const ts = new Date().toLocaleString();
-        notes.push({
-            id: Date.now(),
-            title: title,
-            text: text,
-            eventTime: time,
-            dateKey: currentModalDateKey,
-            created: ts,
-            updated: ts,
-            isEvent: true 
-        });
+        notes.push({ id: Date.now(), title, text, eventTime: time, dateKey: currentModalDateKey, created: ts, updated: ts, isEvent: true });
         localStorage.setItem('cakeWayNotes', JSON.stringify(notes));
-        refreshModalList();
-        renderCalendar();
-        renderNotes();
+        refreshModalList(); renderCalendar(); renderNotes();
     }
 
     function createEventFromTab() {
-        const title = document.getElementById('eventTabTitle').value;
-        const text = document.getElementById('eventTabText').value;
-        const dateVal = document.getElementById('eventTabDate').value;
-        const time = document.getElementById('eventTabTime').value;
-
+        const title = document.getElementById('eventTabTitle').value, text = document.getElementById('eventTabText').value, dateVal = document.getElementById('eventTabDate').value, time = document.getElementById('eventTabTime').value;
         if(!title || !text || !dateVal) { alert("Please fill Title, Details, and select a Date"); return; }
-
         const d = new Date(dateVal + 'T00:00:00');
         const dateKey = `${monthNames[d.getMonth()].substring(0,3)} ${d.getDate()}, ${d.getFullYear()}`;
-        
         let notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
         const ts = new Date().toLocaleString();
-        notes.push({
-            id: Date.now(),
-            title: title,
-            text: text,
-            eventTime: time,
-            dateKey: dateKey,
-            created: ts,
-            updated: ts,
-            isEvent: true 
-        });
+        notes.push({ id: Date.now(), title, text, eventTime: time, dateKey: dateKey, created: ts, updated: ts, isEvent: true });
         localStorage.setItem('cakeWayNotes', JSON.stringify(notes));
-        
-        document.getElementById('eventTabTitle').value = "";
-        document.getElementById('eventTabText').value = "";
-        document.getElementById('eventTabDate').value = "";
-        document.getElementById('eventTabTime').value = "";
-        
-        renderEventOnlyTab();
-        renderCalendar();
+        document.getElementById('eventTabTitle').value = ""; document.getElementById('eventTabText').value = ""; document.getElementById('eventTabDate').value = ""; document.getElementById('eventTabTime').value = "";
+        renderEventOnlyTab(); renderCalendar();
     }
 
     function closeDateModal() { document.getElementById('dateModal').style.display = 'none'; }
@@ -396,16 +506,28 @@
         const firstDay = new Date(year, month, 1).getDay();
         const days = new Date(year, month + 1, 0).getDate();
         const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
-
         for (let i = 0; i < firstDay; i++) grid.innerHTML += `<div class="cal-day empty"></div>`;
         for (let d = 1; d <= days; d++) {
             const isToday = (d === now.getDate() && month === now.getMonth() && year === now.getFullYear()) ? 'today' : '';
             const isTarget = (targetHighlight && d === targetHighlight.d && month === targetHighlight.m && year === targetHighlight.y) ? 'target-date' : '';
-            
+            const isSelected = (selectedDate && d === selectedDate.d && month === selectedDate.m && year === selectedDate.y) ? 'selected' : '';
             const monthShort = monthNames[viewDate.getMonth()].substring(0,3);
             const dateKey = `${monthShort} ${d}, ${year}`;
             const hasNote = notes.some(n => n.dateKey === dateKey) ? 'has-note' : '';
-            grid.innerHTML += `<div class="cal-day ${isToday} ${isTarget} ${hasNote}" onclick="openDateModal(${d})">${d}</div>`;
+            grid.innerHTML += `<div class="cal-day ${isToday} ${isTarget} ${isSelected} ${hasNote}" onclick="handleDateClick(${d})" ondblclick="openDateModal(${d})">${d}</div>`;
+        }
+
+        const previewArea = document.getElementById('calPreviewArea');
+        if (selectedDate) {
+            const mShort = monthNames[selectedDate.m].substring(0,3);
+            const key = `${mShort} ${selectedDate.d}, ${selectedDate.y}`;
+            const dayNotes = notes.filter(n => n.dateKey === key);
+            let html = `<div style="font-size: 14px; font-weight: bold; margin-bottom: 10px; color: var(--btn-bg);">Preview: ${key} (Double-click to expand)</div>`;
+            if (dayNotes.length === 0) { html += `<p style="font-size:12px; font-style:italic; color:var(--text-sec);">No events found for this date.</p>`; }
+            else { dayNotes.forEach(n => { html += `<div style="font-size:12px; margin-bottom:5px; border-left: 2px solid var(--btn-bg); padding-left: 8px;"><strong>${n.title}</strong>${n.eventTime ? ' @ ' + n.eventTime : ''}</div>`; }); }
+            previewArea.innerHTML = html;
+        } else {
+            previewArea.innerHTML = `<p style="font-size:12px; text-align:center; color:var(--text-sec);">Select a date to see preview</p>`;
         }
     }
 
@@ -413,52 +535,17 @@
         const list = document.getElementById('eventOnlyList');
         const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
         const eventOnly = notes.filter(n => n.isEvent || n.eventTime);
-        
-        if (eventOnly.length === 0) {
-            list.innerHTML = '<p style="text-align:center; color:#888; padding:20px;">No scheduled events found.</p>';
-            return;
-        }
-
-        list.innerHTML = eventOnly.slice().reverse().map(e => `
-            <div class="note-item" style="border-left: 4px solid #007bff;">
-                <span class="event-badge">Date: ${e.dateKey} @ ${e.eventTime || 'All Day'}</span>
-                <div style="margin-top:5px;"><strong>${e.title}</strong></div>
-                <p style="font-size:14px; margin:5px 0;">${e.text}</p>
-                <div class="note-actions">
-                    <button class="btn-small btn-edit" onclick="editFromModal(${e.id}, true)">Edit</button>
-                    <button class="btn-small btn-dl" onclick='downloadAsICS(${JSON.stringify(e)})'>Add to Calendar</button>
-                    <button class="btn-small btn-del" onclick="deleteFromModal(${e.id})">Delete</button>
-                </div>
-            </div>
-        `).join('');
+        if (eventOnly.length === 0) { list.innerHTML = '<p style="text-align:center; color:white; padding:20px;">No scheduled events found.</p>'; return; }
+        list.innerHTML = eventOnly.slice().reverse().map(e => `<div class="note-item" style="border-left: 4px solid #007bff;"><span class="event-badge">Date: ${e.dateKey} @ ${e.eventTime || 'All Day'}</span><div style="margin-top:5px;"><strong>${e.title}</strong></div><p style="font-size:14px; margin:5px 0;">${e.text}</p><div class="note-actions"><button class="btn-small btn-edit" onclick="editFromModal(${e.id}, true)">Edit</button><button class="btn-small btn-dl" onclick='downloadAsICS(${JSON.stringify(e)})'>Add to Calendar</button><button class="btn-small btn-del" onclick="deleteFromModal(${e.id})">Delete</button></div></div>`).join('');
     }
 
-    // --- NOTES SYSTEM ---
     function saveNote() {
-        const title = document.getElementById('nTitle').value, textInput = document.getElementById('nText');
-        const text = textInput.value;
-        const editId = document.getElementById('editNoteId').value;
+        const title = document.getElementById('nTitle').value, text = document.getElementById('nText').value, editId = document.getElementById('editNoteId').value;
         if(!title || !text) return;
-        
         let notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
-        const fullNow = new Date();
-        const timestamp = fullNow.toLocaleString();
-        
-        if(editId) {
-            notes = notes.map(n => n.id == editId ? { ...n, title, text, updated: timestamp } : n);
-            cancelEdit();
-        } else {
-            const dateKey = `${monthNames[fullNow.getMonth()].substring(0,3)} ${fullNow.getDate()}, ${fullNow.getFullYear()}`;
-            notes.push({ 
-                id: Date.now(), 
-                title, 
-                text, 
-                created: timestamp, 
-                updated: timestamp, 
-                dateKey: dateKey,
-                isEvent: false 
-            });
-        }
+        const fullNow = new Date(), timestamp = fullNow.toLocaleString();
+        if(editId) { notes = notes.map(n => n.id == editId ? { ...n, title, text, updated: timestamp } : n); cancelEdit(); } 
+        else { const dateKey = `${monthNames[fullNow.getMonth()].substring(0,3)} ${fullNow.getDate()}, ${fullNow.getFullYear()}`; notes.push({ id: Date.now(), title, text, created: timestamp, updated: timestamp, dateKey: dateKey, isEvent: false }); }
         localStorage.setItem('cakeWayNotes', JSON.stringify(notes));
         document.getElementById('nTitle').value = ''; document.getElementById('nText').value = '';
         renderNotes();
@@ -467,21 +554,12 @@
     function editNote(id) {
         const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
         const n = notes.find(x => x.id == id);
-        document.getElementById('nTitle').value = n.title;
-        document.getElementById('nText').value = n.text;
-        document.getElementById('editNoteId').value = n.id;
-        document.getElementById('btn-save-note').innerText = "Update Entry";
-        document.getElementById('btn-cancel-edit').style.display = "block";
+        document.getElementById('nTitle').value = n.title; document.getElementById('nText').value = n.text; document.getElementById('editNoteId').value = n.id;
+        document.getElementById('btn-save-note').innerText = "Update Entry"; document.getElementById('btn-cancel-edit').style.display = "block";
         window.scrollTo(0,0);
     }
 
-    function cancelEdit() {
-        document.getElementById('editNoteId').value = "";
-        document.getElementById('nTitle').value = "";
-        document.getElementById('nText').value = "";
-        document.getElementById('btn-save-note').innerText = "Save Note";
-        document.getElementById('btn-cancel-edit').style.display = "none";
-    }
+    function cancelEdit() { document.getElementById('editNoteId').value = ""; document.getElementById('nTitle').value = ""; document.getElementById('nText').value = ""; document.getElementById('btn-save-note').innerText = "Save Note"; document.getElementById('btn-cancel-edit').style.display = "none"; }
 
     function deleteIndividual(id) {
         if(!confirm("Delete this?")) return;
@@ -490,10 +568,7 @@
         renderNotes();
     }
 
-    function updateBulkUI() {
-        const checked = document.querySelectorAll('.note-checkbox:checked').length;
-        document.getElementById('bulkToolbar').style.display = checked > 0 ? 'flex' : 'none';
-    }
+    function updateBulkUI() { const checked = document.querySelectorAll('.note-checkbox:checked').length; document.getElementById('bulkToolbar').style.display = checked > 0 ? 'flex' : 'none'; }
 
     function deleteSelected() {
         if(!confirm("Delete selected items?")) return;
@@ -507,100 +582,215 @@
         const ids = Array.from(document.querySelectorAll('.note-checkbox:checked')).map(cb => cb.dataset.id);
         let notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
         let output = "CAKEWAY EXPORT\n\n";
-        notes.filter(n => ids.includes(n.id.toString())).forEach(n => {
-            output += `TITLE: ${n.title}\nCREATED: ${n.created}\nCONTENT: ${n.text}\n\n----------\n\n`;
-        });
+        notes.filter(n => ids.includes(n.id.toString())).forEach(n => { output += `TITLE: ${n.title}\nCREATED: ${n.created}\nCONTENT: ${n.text}\n\n----------\n\n`; });
         downloadFile("Selected_Entries", output);
     }
 
     function downloadAll() {
         const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
         let output = "ALL CAKEWAY DATA\n\n";
-        notes.forEach(n => {
-            output += `TITLE: ${n.title}\nCONTENT: ${n.text}\n\n`;
-        });
+        notes.forEach(n => { output += `TITLE: ${n.title}\nCONTENT: ${n.text}\n\n`; });
         downloadFile("All_CakeWay_Data", output);
     }
 
-    function deleteAll() {
-        if(confirm("PURGE ALL DATA?")) {
-            localStorage.setItem('cakeWayNotes', '[]');
-            renderNotes();
-        }
-    }
+    function deleteAll() { if(confirm("PURGE ALL DATA?")) { localStorage.setItem('cakeWayNotes', '[]'); renderNotes(); } }
 
     function renderNotes() {
-        const list = document.getElementById('noteList');
-        const notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
+        const list = document.getElementById('noteList'), notes = JSON.parse(localStorage.getItem('cakeWayNotes') || '[]');
         document.getElementById('globalActions').style.display = notes.length > 0 ? 'block' : 'none';
         document.getElementById('bulkToolbar').style.display = 'none';
-
         const regularNotes = notes.filter(n => !n.isEvent);
-
-        list.innerHTML = regularNotes.slice().reverse().map(n => `
-            <div class="note-item" id="note-${n.id}">
-                <div class="note-header">
-                    <input type="checkbox" class="note-checkbox" data-id="${n.id}" onchange="updateBulkUI()">
-                    <div style="flex:1">
-                        <strong>${n.title}</strong>
-                        <p style="margin:5px 0; font-size:14px;">${n.text}</p>
-                    </div>
-                </div>
-                <div class="note-meta">
-                    Created: ${n.created}<br>
-                    <strong>Last Updated: ${n.updated || n.created}</strong>
-                </div>
-                <div class="note-actions">
-                    <button class="btn-small btn-edit" onclick="editNote(${n.id})">Edit</button>
-                    <button class="btn-small btn-dl" onclick="downloadFile('${n.title}', '${n.text}')">Save</button>
-                    <button class="btn-small btn-del" onclick="deleteIndividual(${n.id})">Delete</button>
-                </div>
-            </div>
-        `).join('');
+        list.innerHTML = regularNotes.slice().reverse().map(n => `<div class="note-item" id="note-${n.id}"><div class="note-header"><input type="checkbox" class="note-checkbox" data-id="${n.id}" onchange="updateBulkUI()"><div style="flex:1"><strong>${n.title}</strong><p style="margin:5px 0; font-size:14px;">${n.text}</p></div></div><div class="note-meta">Created: ${n.created}<br><strong>Last Updated: ${n.updated || n.created}</strong></div><div class="note-actions"><button class="btn-small btn-edit" onclick="editNote(${n.id})">Edit</button><button class="btn-small btn-dl" onclick="downloadFile('${n.title}', '${n.text}')">Save</button><button class="btn-small btn-del" onclick="deleteIndividual(${n.id})">Delete</button></div></div>`).join('');
     }
 
-    // --- BUDGET SYSTEM ---
+    function toggleOccurrence(isEnabled) {
+        const cycleSelect = document.getElementById('payCycle');
+        cycleSelect.disabled = !isEnabled;
+        cycleSelect.style.opacity = isEnabled ? "1" : "0.5";
+        localStorage.setItem('cakeWayOccurrenceEnabled', isEnabled);
+    }
+
     function addRow(n='', t='%', v='') {
-        const div = document.createElement('div');
-        div.className = 'input-group';
-        div.innerHTML = `<input type="text" class="c-name" placeholder="Name" value="${n}" oninput="saveBudgetData()" style="flex:2">
+        const div = document.createElement('div'); div.className = 'input-group';
+        const categories = ["Fun", "Savings", "Skill & Brand Development", "Debt & Credit Recovery", "Essential"];
+        const expData = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}');
+        let dropdownHtml = '<div class="expense-dropdown">';
+        categories.forEach(cat => {
+            const items = expData[cat] || [];
+            if(items.length > 0) {
+                dropdownHtml += `<div class="drop-cat">${cat} <span style="float:right">▶</span><div class="sub-menu">`;
+                items.forEach(it => {
+                    const cleanName = it.name.replace(/'/g, "\\'");
+                    const cleanVal = it.val || 0;
+                    const cleanType = it.isPercent ? '%' : '$';
+                    const cleanPeriod = it.period || 'Monthly';
+                    dropdownHtml += `<div class="drop-item" onclick="selectDropdownItem(this, '${cleanName}', '${cleanVal}', '${cleanType}', '${cleanPeriod}')">${it.name}</div>`;
+                });
+                dropdownHtml += `</div></div>`;
+            }
+        });
+        dropdownHtml += '</div>';
+        div.innerHTML = `
+            <div class="name-wrapper">
+                <input type="text" class="c-name" placeholder="Name" value="${n}" oninput="saveBudgetData()">
+                <span class="dropdown-arrow">▼</span>
+                ${dropdownHtml}
+            </div>
             <div class="type-toggle" onclick="this.innerText=this.innerText==='%'?'$':'%';saveBudgetData()">${t}</div>
             <input type="number" class="c-val" placeholder="Val" value="${v}" oninput="saveBudgetData()" style="flex:1.5">
-            <button onclick="this.parentElement.remove();saveBudgetData()" style="background:none;color:red;font-size:20px;border:none;cursor:pointer;">×</button>`;
+            <button onclick="this.parentElement.remove();saveBudgetData()" style="background:none;color:white;font-size:20px;border:none;cursor:pointer;">×</button>`;
         document.getElementById('rowsContainer').appendChild(div);
+    }
+
+    function selectDropdownItem(el, name, cost, type, expensePeriod) {
+        const group = el.closest('.input-group');
+        const nameInput = group.querySelector('.c-name');
+        const valInput = group.querySelector('.c-val');
+        const typeToggle = group.querySelector('.type-toggle');
+        const occEnabled = document.getElementById('occToggle').checked;
+        const payCycle = document.getElementById('payCycle').value;
+        nameInput.value = name;
+        
+        if (occEnabled) {
+            typeToggle.innerText = type;
+            if (type === '$') {
+                const expenseVal = parseFloat(cost) || 0;
+                const rates = { "Daily": 365, "Weekly": 52, "Bi-Weekly": 26, "Monthly": 12, "Quarterly": 4, "Annually": 1 };
+                const annualCost = expenseVal * rates[expensePeriod];
+                const syncedCost = annualCost / rates[payCycle];
+                valInput.value = syncedCost.toFixed(2);
+            } else { 
+                valInput.value = cost; 
+            }
+        } else {
+            // When Occurrence is disabled, value is NOT given upon selection.
+            valInput.value = "";
+        }
+        saveBudgetData();
     }
 
     function calculate() {
         const pay = parseFloat(document.getElementById('paycheck').value) || 0;
-        let total = 0, html = '<b>Breakdown:</b><ul>';
-        document.querySelectorAll('.input-group').forEach(g => {
-            const val = parseFloat(g.querySelector('.c-val').value) || 0;
-            const amt = g.querySelector('.type-toggle').innerText === '%' ? pay * (val/100) : val;
+        let total = 0, historyStr = '';
+        let html = '<b>Breakdown:</b><ul>';
+        let capturedRows = [];
+        document.querySelectorAll('#rowsContainer .input-group').forEach(g => {
+            const n = g.querySelector('.c-name').value;
+            const t = g.querySelector('.type-toggle').innerText;
+            const vRaw = g.querySelector('.c-val').value;
+            capturedRows.push({n, t, v: vRaw});
+            const val = parseFloat(vRaw) || 0;
+            const amt = t === '%' ? pay * (val/100) : val;
+            const pct = pay > 0 ? (amt / pay * 100).toFixed(1) : 0;
             total += amt;
-            html += `<li>${g.querySelector('.c-name').value || 'Item'}: $${amt.toFixed(2)}</li>`;
+            const line = `${n || 'Item'}: $${amt.toFixed(2)} (${pct}%)`;
+            html += `<li>${line}</li>`;
+            historyStr += line + '<br>';
         });
-        document.getElementById('results').innerHTML = html + `</ul><hr>Remainder: $${(pay-total).toFixed(2)}`;
+        const remainder = pay - total;
+        const resultHtml = html + `</ul><hr>Remainder: $${remainder.toFixed(2)}`;
+        document.getElementById('results').innerHTML = resultHtml;
+        saveToHistory(pay, historyStr, remainder, capturedRows);
     }
 
-    function saveBudgetData() {
-        const rows = [];
-        document.querySelectorAll('.input-group').forEach(g => {
-            rows.push({ n: g.querySelector('.c-name').value, t: g.querySelector('.type-toggle').innerText, v: g.querySelector('.c-val').value });
-        });
-        localStorage.setItem('cakeWayBudget', JSON.stringify({ p: document.getElementById('paycheck').value, r: rows }));
+    function saveToHistory(pay, breakdown, remainder, rows) {
+        let history = JSON.parse(localStorage.getItem('cakeWayHistory') || '[]');
+        history.push({ id: Date.now(), timestamp: new Date().toLocaleString(), pay: pay.toFixed(2), breakdown, remainder: remainder.toFixed(2), rows: rows });
+        localStorage.setItem('cakeWayHistory', JSON.stringify(history));
+        renderHistory();
     }
 
-    // Init
+    function renderHistory() {
+        const list = document.getElementById('historyList'), history = JSON.parse(localStorage.getItem('cakeWayHistory') || '[]');
+        document.getElementById('btn-purge-hist').style.display = history.length > 0 ? 'block' : 'none';
+        list.innerHTML = history.length > 0 ? history.slice().reverse().map(h => `<div class="history-item"><div class="note-header"><input type="checkbox" class="hist-checkbox" data-id="${h.id}" onchange="updateHistBulkUI()"><div style="flex:1"><strong>Paycheck: $${h.pay}</strong><div style="font-size:13px; margin:5px 0; color:var(--text-sec);">${h.breakdown}<strong>Remainder: $${h.remainder}</strong></div></div><div style="display:flex;gap:5px;"><button class="btn-small btn-edit" style="width:auto; padding:4px 8px;" onclick="loadHistoryItem(${h.id})">Repeat</button><button class="btn-small btn-del" style="width:auto; padding:4px 8px;" onclick="deleteHistoryItem(${h.id})">×</button></div></div><div class="note-meta">${h.timestamp}</div></div>`).join('') : '<p style="text-align:center; color:var(--text-sec); padding:20px;">No history yet.</p>';
+        updateHistBulkUI();
+    }
+
+    function loadHistoryItem(id) {
+        if(!confirm("Load this budget? Current entries will be replaced.")) return;
+        const history = JSON.parse(localStorage.getItem('cakeWayHistory') || '[]');
+        const item = history.find(x => x.id == id);
+        if(!item) return;
+        document.getElementById('paycheck').value = item.pay;
+        document.getElementById('rowsContainer').innerHTML = '';
+        if(item.rows && Array.isArray(item.rows)) { item.rows.forEach(r => addRow(r.n, r.t, r.v)); } 
+        else { alert("This historical entry is too old to contain row data."); }
+        saveBudgetData(); calculate();
+    }
+
+    function updateHistBulkUI() {
+        const checkedInputs = Array.from(document.querySelectorAll('.hist-checkbox:checked'));
+        const checkedCount = checkedInputs.length;
+        const selBox = document.getElementById('selectionBox');
+        const selList = document.getElementById('selectedHistoryList');
+        const countBadge = document.getElementById('selCountBadge');
+        countBadge.innerText = checkedCount;
+        document.getElementById('btn-del-selected-hist').style.display = checkedCount > 0 ? 'block' : 'none';
+        document.getElementById('btn-unselect-hist').style.display = checkedCount > 0 ? 'block' : 'none';
+        if(checkedCount > 0) {
+            selBox.style.display = 'block';
+            const history = JSON.parse(localStorage.getItem('cakeWayHistory') || '[]');
+            const selectedIds = checkedInputs.map(cb => cb.dataset.id);
+            selList.innerHTML = history.filter(h => selectedIds.includes(h.id.toString())).map(h => `<div class="history-item" style="font-size:12px; border-left-color:#007bff; padding:8px; margin-bottom:5px;"><div style="display:flex; justify-content:space-between; align-items:center;"><strong>Paycheck: $${h.pay}</strong><div style="display:flex; gap:3px;"><button class="btn-small btn-edit" style="width:auto; padding:2px 5px; font-size:10px;" onclick="unselectIndivHistory(${h.id})">Unselect</button><button class="btn-small btn-del" style="width:auto; padding:2px 5px; font-size:10px;" onclick="deleteHistoryItem(${h.id})">Delete</button></div></div><div style="margin:5px 0; color:var(--text-sec); border-top: 1px solid var(--border-color); padding-top:4px;">${h.breakdown}<strong>Remainder: $${h.remainder}</strong></div><div style="font-size:10px; color:var(--text-sec);">${h.timestamp}</div></div>`).join('');
+        } else { selBox.style.display = 'none'; }
+    }
+
+    function unselectIndivHistory(id) { const cb = document.querySelector(`.hist-checkbox[data-id="${id}"]`); if (cb) cb.checked = false; updateHistBulkUI(); }
+    function unselectAllHistory() { document.querySelectorAll('.hist-checkbox').forEach(cb => cb.checked = false); updateHistBulkUI(); }
+    function deleteHistoryItem(id) { if(!confirm("Delete this history item?")) return; let h = JSON.parse(localStorage.getItem('cakeWayHistory') || '[]'); localStorage.setItem('cakeWayHistory', JSON.stringify(h.filter(x => x.id != id))); renderHistory(); }
+    function deleteSelectedHistory() { if(!confirm("Delete selected history items?")) return; const ids = Array.from(document.querySelectorAll('.hist-checkbox:checked')).map(cb => cb.dataset.id); let h = JSON.parse(localStorage.getItem('cakeWayHistory') || '[]'); localStorage.setItem('cakeWayHistory', JSON.stringify(h.filter(x => !ids.includes(x.id.toString())))); renderHistory(); }
+    function purgeHistory() { if(confirm("Clear all budget history?")) { localStorage.setItem('cakeWayHistory', '[]'); renderHistory(); } }
+    function saveBudgetData() { const rows = []; document.querySelectorAll('#rowsContainer .input-group').forEach(g => { rows.push({ n: g.querySelector('.c-name').value, t: g.querySelector('.type-toggle').innerText, v: g.querySelector('.c-val').value }); }); localStorage.setItem('cakeWayBudget', JSON.stringify({ p: document.getElementById('paycheck').value, r: rows })); }
+
+    function getInsightHtml(val, period) {
+        if (!val || isNaN(val)) return '';
+        const v = parseFloat(val);
+        let annual = 0;
+        if (period === 'Daily') annual = v * 365;
+        else if (period === 'Weekly') annual = v * 52;
+        else if (period === 'Bi-Weekly') annual = v * 26;
+        else if (period === 'Monthly') annual = v * 12;
+        else if (period === 'Quarterly') annual = v * 4;
+        else if (period === 'Annually') annual = v;
+        return `<div class="insight-grid"><div class="insight-item">Day: $${(annual/365).toFixed(2)}</div><div class="insight-item">Week: $${(annual/52).toFixed(2)}</div><div class="insight-item">Month: $${(annual/12).toFixed(2)}</div><div class="insight-item">Year: $${annual.toFixed(2)}</div></div>`;
+    }
+
+    function renderExpenses() {
+        const categories = ["Fun", "Savings", "Skill & Brand Development", "Debt & Credit Recovery", "Essential"];
+        const container = document.getElementById('expenseCategories');
+        const data = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}');
+        const periods = ["Daily", "Weekly", "Bi-Weekly", "Monthly", "Quarterly", "Annually"];
+        container.innerHTML = categories.map(cat => {
+            const items = data[cat] || [];
+            const total = items.reduce((sum, i) => sum + (parseFloat(i.val) || 0), 0);
+            return `<div class="category-item"><div class="category-header" onclick="toggleCategory('${cat}')"><span>${cat}</span><span>$${total.toFixed(2)}</span></div><div id="content-${cat.replace(/\s+/g, '')}" class="category-content"><div id="items-${cat.replace(/\s+/g, '')}">${items.map((item, idx) => `<div style="margin-bottom:15px; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:10px;"><div class="input-group" style="margin-bottom:0;"><input type="text" placeholder="Item" value="${item.name}" oninput="updateExpense('${cat}', ${idx}, 'name', this.value)" style="flex:2;"><div class="type-toggle" onclick="toggleExpenseType('${cat}', ${idx})">${item.isPercent ? '%' : '$'}</div><input type="number" placeholder="Val" value="${item.val}" onkeydown="if(event.key==='Enter') renderExpenses()" oninput="updateExpense('${cat}', ${idx}, 'val', this.value)" style="flex:1;"><button class="btn-inline-submit" onclick="renderExpenses()" style="padding: 5px 10px; font-size: 14px;">✔</button><button onclick="removeExpense('${cat}', ${idx})" style="background:none;color:white;border:none; padding: 0 10px; font-size: 20px;">×</button></div><div style="display:flex; gap:5px; margin-top:5px;"><select onchange="updateExpense('${cat}', ${idx}, 'period', this.value)" style="padding: 8px; font-size: 12px; background:rgba(255,255,255,0.1);">${periods.map(p => `<option value="${p}" ${item.period === p ? 'selected' : ''}>${p}</option>`).join('')}</select><div style="flex:1">${getInsightHtml(item.val, item.period)}</div></div></div>`).join('')}</div><button class="btn-add" onclick="addExpense('${cat}')">+ Add Item</button></div></div>`;
+        }).join('');
+    }
+
+    function toggleCategory(cat) { const el = document.getElementById(`content-${cat.replace(/\s+/g, '')}`); const isActive = el.classList.contains('active'); document.querySelectorAll('.category-content').forEach(c => c.classList.remove('active')); if (!isActive) el.classList.add('active'); }
+    function addExpense(cat) { const data = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}'); if (!data[cat]) data[cat] = []; data[cat].push({ name: '', val: '', isPercent: false, period: 'Monthly' }); localStorage.setItem('cakeWayExpenses', JSON.stringify(data)); renderExpenses(); document.getElementById(`content-${cat.replace(/\s+/g, '')}`).classList.add('active'); }
+    function toggleExpenseType(cat, idx) { const data = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}'); data[cat][idx].isPercent = !data[cat][idx].isPercent; localStorage.setItem('cakeWayExpenses', JSON.stringify(data)); renderExpenses(); document.getElementById(`content-${cat.replace(/\s+/g, '')}`).classList.add('active'); }
+    function updateExpense(cat, idx, field, value) { const data = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}'); data[cat][idx][field] = value; localStorage.setItem('cakeWayExpenses', JSON.stringify(data)); if(field === 'period') renderExpenses(); const total = data[cat].reduce((sum, i) => sum + (parseFloat(i.val) || 0), 0); document.querySelector(`[onclick="toggleCategory('${cat}')"] span:last-child`).innerText = `$${total.toFixed(2)}`; }
+    function removeExpense(cat, idx) { const data = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}'); data[cat].splice(idx, 1); localStorage.setItem('cakeWayExpenses', JSON.stringify(data)); renderExpenses(); document.getElementById(`content-${cat.replace(/\s+/g, '')}`).classList.add('active'); }
+
     const sb = JSON.parse(localStorage.getItem('cakeWayBudget'));
-    if(sb) { document.getElementById('paycheck').value = sb.p; sb.r.forEach(r => addRow(r.n, r.t, r.v)); }
-    else { addRow('Rent','$'); addRow('Savings','%'); }
-    
+    if(sb) { document.getElementById('paycheck').value = sb.p; sb.r.forEach(r => addRow(r.n, r.t, r.v)); } else { addRow('Rent','$'); addRow('Savings','%'); }
+    const savedCycle = localStorage.getItem('cakeWayPayCycle');
+    if(savedCycle) document.getElementById('payCycle').value = savedCycle;
+    const savedOcc = localStorage.getItem('cakeWayOccurrenceEnabled');
+    if(savedOcc !== null) {
+        const isEnabled = savedOcc === 'true';
+        document.getElementById('occToggle').checked = isEnabled;
+        toggleOccurrence(isEnabled);
+    }
+
     setInterval(() => {
         const now = new Date();
         document.getElementById('clockTime').innerText = now.toLocaleTimeString();
         document.getElementById('clockDate').innerText = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     }, 1000);
-    renderNotes();
+    renderNotes(); renderHistory();
 </script>
 </body>
 </html>
