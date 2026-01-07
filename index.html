@@ -25,8 +25,8 @@
             --border-color: rgba(255, 255, 255, 0.1);
             --nav-bg: rgba(0, 0, 0, 0.2);
             --cal-day-bg: rgba(0, 0, 0, 0.2);
-            --btn-bg: #4B1F6F; /* Swapped to Purple */
-            --btn-text: #D8A7B1; /* Swapped to Pink */
+            --btn-bg: #4B1F6F; 
+            --btn-text: #D8A7B1; 
         }
 
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: var(--bg-color); margin: 0; padding: 15px; color: var(--text-main); transition: background 0.3s; }
@@ -92,8 +92,9 @@
         .cal-day.empty { background: transparent; cursor: default; }
         .cal-day.target-date { border: 2px solid #ffc107; }
 
-        /* Transparent Input Styles */
+        /* Input & Select Styles */
         .input-group { display: flex; gap: 5px; margin-bottom: 10px; align-items: center; position: relative; }
+        
         input, textarea, select { 
             width: 100%; 
             padding: 12px; 
@@ -105,8 +106,19 @@
             color: white; 
             backdrop-filter: blur(2px);
         }
+        
+        select option {
+            background: var(--card-bg);
+            color: white;
+        }
+
         input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, 0.7); }
-        [data-theme="dark"] input, [data-theme="dark"] textarea, [data-theme="dark"] select { background: rgba(0, 0, 0, 0.2); }
+        
+        [data-theme="dark"] input, 
+        [data-theme="dark"] textarea,
+        [data-theme="dark"] select { 
+            background: rgba(0, 0, 0, 0.2); 
+        }
         
         .type-toggle { background: rgba(255, 255, 255, 0.1); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; cursor: pointer; font-weight: bold; width: 45px; text-align: center; color: white; }
         .btn-main { width: 100%; padding: 15px; background: var(--btn-bg); color: var(--btn-text); margin-top: 10px; font-size: 16px; border: none; font-weight: bold; border-radius: 8px; cursor: pointer; }
@@ -139,17 +151,59 @@
         .name-wrapper { position: relative; flex: 2; display: flex; align-items: center; }
         .dropdown-arrow { position: absolute; right: 10px; cursor: pointer; color: var(--text-sec); font-size: 12px; pointer-events: auto; }
         .dropdown-arrow:active { opacity: 0.5; }
-        .expense-dropdown { display: none; position: absolute; top: 100%; left: 0; width: 220px; background: #fff; color: #333; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 500; padding: 5px 0; }
-        [data-theme="dark"] .expense-dropdown { background: #1a1a1a; color: #eee; border: 1px solid var(--border-color); }
+        
+        .expense-dropdown { 
+            display: none; 
+            position: absolute; 
+            top: 100%; 
+            left: 0; 
+            width: 220px; 
+            background: rgba(255, 255, 255, 0.2); 
+            color: white; 
+            backdrop-filter: blur(2px);
+            border: 1px solid var(--border-color);
+            border-radius: 8px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2); 
+            z-index: 500; 
+            padding: 5px 0; 
+        }
+        [data-theme="dark"] .expense-dropdown { 
+            background: rgba(0, 0, 0, 0.2); 
+            color: white; 
+        }
+        
         .name-wrapper:hover .expense-dropdown, .dropdown-arrow:active + .expense-dropdown { display: block; }
-        .drop-cat { padding: 8px 15px; font-weight: bold; font-size: 13px; border-bottom: 1px solid #eee; position: relative; }
-        [data-theme="dark"] .drop-cat { border-bottom-color: #333; }
-        .drop-cat:hover { background: rgba(0,0,0,0.05); }
-        .sub-menu { display: none; position: absolute; left: 100%; top: 0; width: 180px; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-radius: 8px; }
-        [data-theme="dark"] .sub-menu { background: #1a1a1a; border: 1px solid var(--border-color); }
+        
+        .drop-cat { 
+            padding: 8px 15px; 
+            font-weight: bold; 
+            font-size: 13px; 
+            border-bottom: 1px solid var(--border-color); 
+            position: relative; 
+        }
+        [data-theme="dark"] .drop-cat { border-bottom-color: var(--border-color); }
+        .drop-cat:hover { background: rgba(255,255,255,0.1); }
+        
+        .sub-menu { 
+            display: none; 
+            position: absolute; 
+            left: 100%; 
+            top: 0; 
+            width: 180px; 
+            background: rgba(255, 255, 255, 0.2); 
+            color: white;
+            backdrop-filter: blur(2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+            border-radius: 8px; 
+            border: 1px solid var(--border-color);
+        }
+        [data-theme="dark"] .sub-menu { 
+            background: rgba(0, 0, 0, 0.2); 
+        }
+        
         .drop-cat:hover .sub-menu { display: block; }
         .drop-item { padding: 8px 15px; font-weight: normal; font-size: 12px; cursor: pointer; }
-        .drop-item:hover { background: #007bff; color: white; }
+        .drop-item:hover { background: var(--btn-bg); color: var(--btn-text); }
 
         /* Occurrence Toggle */
         .occurrence-toggle-container { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-color); }
@@ -159,6 +213,33 @@
         .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
         input:checked + .slider { background-color: #D8A7B1; }
         input:checked + .slider:before { transform: translateX(14px); }
+
+        /* Pie Chart Styles */
+        .pie-chart-container {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 0 auto;
+            position: relative;
+            cursor: pointer;
+            border: 2px solid rgba(255,255,255,0.1);
+            transition: transform 0.2s;
+        }
+        .pie-chart-container:hover {
+            transform: scale(1.02);
+        }
+        .pie-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            color: var(--text-sec);
+        }
+        .pie-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
     </style>
 </head>
 <body>
@@ -189,7 +270,8 @@
     
     <div id="mainToolbar" class="system-toolbar">
         <div class="nav">
-            <button onclick="openTab('budget')" id="btn-budget" class="active">Budget</button>
+            <button onclick="openTab('home')" id="btn-home" class="active">Home</button>
+            <button onclick="openTab('budget')" id="btn-budget">Budget</button>
             <button onclick="openTab('expenses')" id="btn-expenses">Expenses</button>
             <button onclick="openTab('calendar')" id="btn-calendar">Calendar</button>
             <button onclick="openTab('events')" id="btn-events">Events</button>
@@ -197,7 +279,25 @@
         </div>
     </div>
 
-    <div id="budget" class="tab-content active">
+    <div id="home" class="tab-content active">
+        <div style="text-align: center; padding: 20px;">
+            <h3 style="color: white;">Welcome to CakeWay</h3>
+            <p style="color: var(--text-sec); font-size: 14px;">Manage your budget, expenses, and schedule all in one place.</p>
+            
+            <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); margin-top: 20px;">
+                <div id="homePayContainer"></div>
+                <div id="homeComparisonContainer"></div>
+            </div>
+
+            <div id="homeChartWrapper" style="margin-top: 20px; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); display:none;">
+                <h4 style="margin: 0 0 15px 0; color: var(--text-main); font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Expense Breakdown</h4>
+                <div id="homePieChart" class="pie-chart-container" onclick="openTab('expenses')" title="Click to manage Expenses"></div>
+                <div id="homeChartLegend" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 15px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="budget" class="tab-content">
         <div style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
             <div style="flex: 2; min-width: 150px;">
                 <label style="color: white; font-size: 12px;"><b>Paycheck Amount</b></label>
@@ -212,6 +312,7 @@
                     </label>
                 </div>
                 <select id="payCycle" style="padding: 12px; font-size: 13px;" onchange="localStorage.setItem('cakeWayPayCycle', this.value)">
+                    <option value="None">None</option>
                     <option value="Daily">Daily</option>
                     <option value="Weekly">Weekly</option>
                     <option value="Bi-Weekly">Bi-Weekly</option>
@@ -252,6 +353,23 @@
         <h3 style="color: white; text-align: center;">Expenses</h3>
         <div id="expenseCategories">
             </div>
+
+        <div id="expensesTotalCard" style="margin-top: 20px; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; border: 2px solid var(--btn-bg); text-align: center;">
+            <label style="color: var(--text-sec); font-size: 12px; font-weight: bold; letter-spacing: 1px;">TOTAL PROJECTED EXPENSES</label>
+            <div style="font-size: 24px; font-weight: 800; margin: 10px 0; color: white;" id="globalExpenseVal">$0.00</div>
+            <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                <span style="font-size: 12px; color: var(--text-sec);">View as:</span>
+                <select id="totalViewMode" onchange="renderGlobalExpenseTotal()" style="width: auto; padding: 5px; font-size: 12px;">
+                    <option value="None">None</option>
+                    <option value="Daily">Daily</option>
+                    <option value="Weekly">Weekly</option>
+                    <option value="Bi-Weekly">Bi-Weekly</option>
+                    <option value="Monthly" selected>Monthly</option>
+                    <option value="Quarterly">Quarterly</option>
+                    <option value="Annually">Annually</option>
+                </select>
+            </div>
+        </div>
     </div>
 
     <div id="calendar" class="tab-content">
@@ -369,6 +487,7 @@
         document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
         document.getElementById(name).classList.add('active');
         document.getElementById('btn-' + name).classList.add('active');
+        if(name === 'home') renderHome();
         if(name === 'calendar') renderCalendar();
         if(name === 'events') renderEventOnlyTab();
         if(name === 'budget') renderHistory();
@@ -608,11 +727,20 @@
         cycleSelect.disabled = !isEnabled;
         cycleSelect.style.opacity = isEnabled ? "1" : "0.5";
         localStorage.setItem('cakeWayOccurrenceEnabled', isEnabled);
+        
+        // When toggled on, force re-render/update
+        if(isEnabled) {
+            const stored = localStorage.getItem('cakeWayPayCycle');
+            if (stored === 'None' || !stored) {
+                cycleSelect.value = 'Monthly'; // Default to a valid cycle if it was None
+                localStorage.setItem('cakeWayPayCycle', 'Monthly');
+            }
+        }
     }
 
     function addRow(n='', t='%', v='') {
         const div = document.createElement('div'); div.className = 'input-group';
-        const categories = ["Fun", "Savings", "Skill & Brand Development", "Debt & Credit Recovery", "Essential"];
+        const categories = ["Fun", "Savings", "Investments", "Debt & Credit Recovery", "Essential", "Other"];
         const expData = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}');
         let dropdownHtml = '<div class="expense-dropdown">';
         categories.forEach(cat => {
@@ -653,7 +781,8 @@
         
         if (occEnabled) {
             typeToggle.innerText = type;
-            if (type === '$') {
+            // Only convert if neither is "None"
+            if (type === '$' && payCycle !== 'None' && expensePeriod !== 'None') {
                 const expenseVal = parseFloat(cost) || 0;
                 const rates = { "Daily": 365, "Weekly": 52, "Bi-Weekly": 26, "Monthly": 12, "Quarterly": 4, "Annually": 1 };
                 const annualCost = expenseVal * rates[expensePeriod];
@@ -663,7 +792,6 @@
                 valInput.value = cost; 
             }
         } else {
-            // When Occurrence is disabled, value is NOT given upon selection.
             valInput.value = "";
         }
         saveBudgetData();
@@ -744,7 +872,7 @@
     function saveBudgetData() { const rows = []; document.querySelectorAll('#rowsContainer .input-group').forEach(g => { rows.push({ n: g.querySelector('.c-name').value, t: g.querySelector('.type-toggle').innerText, v: g.querySelector('.c-val').value }); }); localStorage.setItem('cakeWayBudget', JSON.stringify({ p: document.getElementById('paycheck').value, r: rows })); }
 
     function getInsightHtml(val, period) {
-        if (!val || isNaN(val)) return '';
+        if (!val || isNaN(val) || period === 'None') return '';
         const v = parseFloat(val);
         let annual = 0;
         if (period === 'Daily') annual = v * 365;
@@ -756,23 +884,251 @@
         return `<div class="insight-grid"><div class="insight-item">Day: $${(annual/365).toFixed(2)}</div><div class="insight-item">Week: $${(annual/52).toFixed(2)}</div><div class="insight-item">Month: $${(annual/12).toFixed(2)}</div><div class="insight-item">Year: $${annual.toFixed(2)}</div></div>`;
     }
 
+    function renderGlobalExpenseTotal() {
+        const viewMode = document.getElementById('totalViewMode').value;
+        const data = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}');
+        const paycheck = parseFloat(document.getElementById('paycheck').value) || 0;
+        const rates = { "Daily": 365, "Weekly": 52, "Bi-Weekly": 26, "Monthly": 12, "Quarterly": 4, "Annually": 1 };
+        
+        let totalAnnual = 0;
+        let noneTotal = 0;
+
+        Object.keys(data).forEach(cat => {
+            data[cat].forEach(item => {
+                let val = parseFloat(item.val) || 0;
+                if (item.isPercent) val = paycheck * (val / 100);
+
+                const p = item.period || 'Monthly';
+                if (p === 'None') {
+                    noneTotal += val;
+                } else {
+                    let itemAnnual = 0;
+                    if (p === 'Daily') itemAnnual = val * 365;
+                    else if (p === 'Weekly') itemAnnual = val * 52;
+                    else if (p === 'Bi-Weekly') itemAnnual = val * 26;
+                    else if (p === 'Monthly') itemAnnual = val * 12;
+                    else if (p === 'Quarterly') itemAnnual = val * 4;
+                    else if (p === 'Annually') itemAnnual = val * 1;
+                    totalAnnual += itemAnnual;
+                }
+            });
+        });
+
+        if (viewMode === 'None') {
+            document.getElementById('globalExpenseVal').innerText = `$${noneTotal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        } else {
+            const finalVal = totalAnnual / rates[viewMode];
+            document.getElementById('globalExpenseVal').innerText = `$${finalVal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        }
+    }
+
+    function renderHomePieChart() {
+        const container = document.getElementById('homePieChart');
+        const legend = document.getElementById('homeChartLegend');
+        const wrapper = document.getElementById('homeChartWrapper');
+        
+        const homePay = parseFloat(localStorage.getItem('cakeWayHomePay'));
+        const expenses = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}');
+        const homeCycle = localStorage.getItem('cakeWayHomeCycle') || 'Monthly';
+
+        if (!homePay || homePay <= 0) {
+            wrapper.style.display = 'none';
+            return;
+        }
+        
+        wrapper.style.display = 'block';
+
+        const categoryColors = {
+            "Fun": "#FF6B6B",
+            "Savings": "#4ECDC4",
+            "Investments": "#FFE66D",
+            "Debt & Credit Recovery": "#FF9F1C",
+            "Essential": "#1A535C",
+            "Other": "#C7F9CC"
+        };
+
+        const rates = { "Daily": 365, "Weekly": 52, "Bi-Weekly": 26, "Monthly": 12, "Quarterly": 4, "Annually": 1 };
+        
+        let totalExpenseInCycle = 0;
+        let slices = [];
+
+        Object.keys(expenses).forEach(cat => {
+            let catTotal = 0;
+            expenses[cat].forEach(item => {
+                let val = parseFloat(item.val) || 0;
+                // If it's a %, it calculates based on the Home Pay amount
+                if (item.isPercent) val = homePay * (val / 100);
+
+                const p = item.period || 'Monthly';
+                if (p !== 'None' && homeCycle !== 'None') {
+                    // Convert Item to Annual
+                    let annualVal = 0;
+                    if (p === 'Daily') annualVal = val * 365;
+                    else if (p === 'Weekly') annualVal = val * 52;
+                    else if (p === 'Bi-Weekly') annualVal = val * 26;
+                    else if (p === 'Monthly') annualVal = val * 12;
+                    else if (p === 'Quarterly') annualVal = val * 4;
+                    else if (p === 'Annually') annualVal = val * 1;
+
+                    // Convert Annual to Home Cycle
+                    catTotal += annualVal / rates[homeCycle];
+                }
+            });
+            
+            if (catTotal > 0) {
+                slices.push({ label: cat, val: catTotal, color: categoryColors[cat] });
+                totalExpenseInCycle += catTotal;
+            }
+        });
+
+        // Determine Remainder
+        let remainder = homePay - totalExpenseInCycle;
+        if (remainder < 0) remainder = 0; // Don't show negative slice
+
+        if (remainder > 0) {
+            slices.push({ label: "Remainder", val: remainder, color: "rgba(255,255,255,0.1)" });
+        }
+
+        // Build Gradient String
+        let gradientStr = "";
+        let currentDeg = 0;
+        const totalVal = (remainder > 0) ? homePay : totalExpenseInCycle; 
+        
+        // If total expense > pay, the pie is just 100% expense ratios. If expenses < pay, it shows remainder.
+        
+        slices.forEach(slice => {
+            const pct = (slice.val / totalVal) * 100;
+            const endDeg = currentDeg + (pct * 3.6); // 3.6 deg per 1%
+            gradientStr += `${slice.color} ${currentDeg}deg ${endDeg}deg, `;
+            currentDeg = endDeg;
+        });
+
+        gradientStr = gradientStr.slice(0, -2); // remove trailing comma
+        
+        container.style.background = `conic-gradient(${gradientStr})`;
+
+        // Build Legend
+        let legendHtml = "";
+        slices.forEach(slice => {
+            if (slice.label !== "Remainder") {
+                legendHtml += `<div class="pie-legend-item"><div class="pie-dot" style="background:${slice.color}"></div><span>${slice.label}</span></div>`;
+            }
+        });
+        legend.innerHTML = legendHtml;
+    }
+
     function renderExpenses() {
-        const categories = ["Fun", "Savings", "Skill & Brand Development", "Debt & Credit Recovery", "Essential"];
+        const categories = ["Fun", "Savings", "Investments", "Debt & Credit Recovery", "Essential", "Other"];
         const container = document.getElementById('expenseCategories');
         const data = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}');
-        const periods = ["Daily", "Weekly", "Bi-Weekly", "Monthly", "Quarterly", "Annually"];
+        const periods = ["None", "Daily", "Weekly", "Bi-Weekly", "Monthly", "Quarterly", "Annually"];
         container.innerHTML = categories.map(cat => {
             const items = data[cat] || [];
             const total = items.reduce((sum, i) => sum + (parseFloat(i.val) || 0), 0);
-            return `<div class="category-item"><div class="category-header" onclick="toggleCategory('${cat}')"><span>${cat}</span><span>$${total.toFixed(2)}</span></div><div id="content-${cat.replace(/\s+/g, '')}" class="category-content"><div id="items-${cat.replace(/\s+/g, '')}">${items.map((item, idx) => `<div style="margin-bottom:15px; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:10px;"><div class="input-group" style="margin-bottom:0;"><input type="text" placeholder="Item" value="${item.name}" oninput="updateExpense('${cat}', ${idx}, 'name', this.value)" style="flex:2;"><div class="type-toggle" onclick="toggleExpenseType('${cat}', ${idx})">${item.isPercent ? '%' : '$'}</div><input type="number" placeholder="Val" value="${item.val}" onkeydown="if(event.key==='Enter') renderExpenses()" oninput="updateExpense('${cat}', ${idx}, 'val', this.value)" style="flex:1;"><button class="btn-inline-submit" onclick="renderExpenses()" style="padding: 5px 10px; font-size: 14px;">✔</button><button onclick="removeExpense('${cat}', ${idx})" style="background:none;color:white;border:none; padding: 0 10px; font-size: 20px;">×</button></div><div style="display:flex; gap:5px; margin-top:5px;"><select onchange="updateExpense('${cat}', ${idx}, 'period', this.value)" style="padding: 8px; font-size: 12px; background:rgba(255,255,255,0.1);">${periods.map(p => `<option value="${p}" ${item.period === p ? 'selected' : ''}>${p}</option>`).join('')}</select><div style="flex:1">${getInsightHtml(item.val, item.period)}</div></div></div>`).join('')}</div><button class="btn-add" onclick="addExpense('${cat}')">+ Add Item</button></div></div>`;
+            return `<div class="category-item"><div class="category-header" onclick="toggleCategory('${cat}')"><span>${cat}</span><span>$${total.toFixed(2)}</span></div><div id="content-${cat.replace(/\s+/g, '')}" class="category-content"><div id="items-${cat.replace(/\s+/g, '')}">${items.map((item, idx) => `<div style="margin-bottom:15px; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:10px;"><div class="input-group" style="margin-bottom:0;"><input type="text" placeholder="Item" value="${item.name}" oninput="updateExpense('${cat}', ${idx}, 'name', this.value)" style="flex:2;"><div class="type-toggle" onclick="toggleExpenseType('${cat}', ${idx})">${item.isPercent ? '%' : '$'}</div><input type="number" placeholder="Val" value="${item.val}" onkeydown="if(event.key==='Enter') renderExpenses()" oninput="updateExpense('${cat}', ${idx}, 'val', this.value)" style="flex:1;"><button class="btn-inline-submit" onclick="renderExpenses()" style="padding: 5px 10px; font-size: 14px;">✔</button><button onclick="removeExpense('${cat}', ${idx})" style="background:none;color:white;border:none; padding: 0 10px; font-size: 20px;">×</button></div><textarea placeholder="Add a note..." oninput="updateExpense('${cat}', ${idx}, 'note', this.value)" style="margin-top:5px; font-size:12px; padding:8px; height:40px; background:rgba(0,0,0,0.1); border:1px dashed var(--border-color);">${item.note || ''}</textarea><div style="display:flex; gap:5px; margin-top:5px;"><select onchange="updateExpense('${cat}', ${idx}, 'period', this.value)" style="padding: 8px; font-size: 12px; background:rgba(255,255,255,0.1);">${periods.map(p => `<option value="${p}" ${item.period === p ? 'selected' : ''}>${p}</option>`).join('')}</select><div style="flex:1">${getInsightHtml(item.val, item.period)}</div></div></div>`).join('')}</div><button class="btn-add" onclick="addExpense('${cat}')">+ Add Item</button></div></div>`;
         }).join('');
+        renderGlobalExpenseTotal();
     }
 
     function toggleCategory(cat) { const el = document.getElementById(`content-${cat.replace(/\s+/g, '')}`); const isActive = el.classList.contains('active'); document.querySelectorAll('.category-content').forEach(c => c.classList.remove('active')); if (!isActive) el.classList.add('active'); }
-    function addExpense(cat) { const data = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}'); if (!data[cat]) data[cat] = []; data[cat].push({ name: '', val: '', isPercent: false, period: 'Monthly' }); localStorage.setItem('cakeWayExpenses', JSON.stringify(data)); renderExpenses(); document.getElementById(`content-${cat.replace(/\s+/g, '')}`).classList.add('active'); }
+    function addExpense(cat) { const data = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}'); if (!data[cat]) data[cat] = []; data[cat].push({ name: '', val: '', isPercent: false, period: 'Monthly', note: '' }); localStorage.setItem('cakeWayExpenses', JSON.stringify(data)); renderExpenses(); document.getElementById(`content-${cat.replace(/\s+/g, '')}`).classList.add('active'); }
     function toggleExpenseType(cat, idx) { const data = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}'); data[cat][idx].isPercent = !data[cat][idx].isPercent; localStorage.setItem('cakeWayExpenses', JSON.stringify(data)); renderExpenses(); document.getElementById(`content-${cat.replace(/\s+/g, '')}`).classList.add('active'); }
-    function updateExpense(cat, idx, field, value) { const data = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}'); data[cat][idx][field] = value; localStorage.setItem('cakeWayExpenses', JSON.stringify(data)); if(field === 'period') renderExpenses(); const total = data[cat].reduce((sum, i) => sum + (parseFloat(i.val) || 0), 0); document.querySelector(`[onclick="toggleCategory('${cat}')"] span:last-child`).innerText = `$${total.toFixed(2)}`; }
+    function updateExpense(cat, idx, field, value) { const data = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}'); data[cat][idx][field] = value; localStorage.setItem('cakeWayExpenses', JSON.stringify(data)); if(field === 'period') renderExpenses(); const total = data[cat].reduce((sum, i) => sum + (parseFloat(i.val) || 0), 0); if(document.querySelector(`[onclick="toggleCategory('${cat}')"] span:last-child`)) document.querySelector(`[onclick="toggleCategory('${cat}')"] span:last-child`).innerText = `$${total.toFixed(2)}`; }
     function removeExpense(cat, idx) { const data = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}'); data[cat].splice(idx, 1); localStorage.setItem('cakeWayExpenses', JSON.stringify(data)); renderExpenses(); document.getElementById(`content-${cat.replace(/\s+/g, '')}`).classList.add('active'); }
+
+    // HOME TAB LOGIC
+    function renderHome() {
+        const stored = localStorage.getItem('cakeWayHomePay');
+        const storedCycle = localStorage.getItem('cakeWayHomeCycle') || 'Monthly';
+        const container = document.getElementById('homePayContainer');
+        const compContainer = document.getElementById('homeComparisonContainer');
+        const history = JSON.parse(localStorage.getItem('cakeWayHistory') || '[]');
+        
+        let suggestions = new Set([500, 1000, 1500, 2000, 2500, 3000]);
+        history.forEach(h => suggestions.add(Math.round(parseFloat(h.pay))));
+        const sortedSuggestions = Array.from(suggestions).sort((a,b) => a - b).slice(0, 5); 
+
+        let html = '';
+        if (stored) {
+            html += `<div style="margin-bottom: 10px; font-size: 14px; color: var(--text-sec);">Default: <strong style="color: white;">$${stored} (${storedCycle})</strong></div>`;
+            html += `<button class="btn-main" onclick="startBudgetWith(${stored}, '${storedCycle}')">Start Budgeting</button>`;
+            html += `<div style="margin-top: 10px; cursor: pointer; font-size: 12px; text-decoration: underline; color: var(--text-sec);" onclick="localStorage.removeItem('cakeWayHomePay'); localStorage.removeItem('cakeWayHomeCycle'); renderHome()">Change Amount or Cycle</div>`;
+        } else {
+             html += `<label style="display:block; font-size: 12px; font-weight: bold; color: var(--text-sec); margin-bottom: 5px;">Set Default Paycheck & Occurrence</label>`;
+             html += `<div class="input-group"><input type="number" id="homePayInput" placeholder="$ Amount"><select id="homeCycleInput" style="flex:1;"><option>None</option><option>Daily</option><option>Weekly</option><option>Bi-Weekly</option><option selected>Monthly</option><option>Quarterly</option><option>Annually</option></select><button class="btn-inline-submit" onclick="setHomePay()">Save</button></div>`;
+        }
+
+        html += `<div style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 10px;">`;
+        html += `<div style="font-size: 11px; color: var(--text-sec); margin-bottom: 5px;">QUICK START (SUGGESTED)</div>`;
+        html += `<div style="display: flex; gap: 5px; flex-wrap: wrap; justify-content: center;">`;
+        sortedSuggestions.forEach(s => {
+            html += `<button class="btn-small" style="background: var(--cal-day-bg); border: 1px solid var(--border-color); color: var(--text-main); width: auto; padding: 5px 10px;" onclick="startBudgetWith(${s}, 'Monthly')">$${s}</button>`;
+        });
+        html += `</div></div>`;
+        container.innerHTML = html;
+
+        // COMPARISON FEATURE LOGIC
+        if (stored) {
+            const homePay = parseFloat(stored);
+            const expenses = JSON.parse(localStorage.getItem('cakeWayExpenses') || '{}');
+            const rates = { "Daily": 365, "Weekly": 52, "Bi-Weekly": 26, "Monthly": 12, "Quarterly": 4, "Annually": 1 };
+            let totalAnnual = 0;
+
+            Object.keys(expenses).forEach(cat => {
+                expenses[cat].forEach(item => {
+                    let val = parseFloat(item.val) || 0;
+                    if (item.isPercent) val = homePay * (val / 100);
+                    const p = item.period || 'Monthly';
+                    if (p !== 'None') {
+                        totalAnnual += val * rates[p];
+                    }
+                });
+            });
+
+            const expenseInCycle = totalAnnual / rates[storedCycle];
+            const diff = homePay - expenseInCycle;
+            const isOver = diff < 0;
+
+            compContainer.style.display = 'block';
+            compContainer.innerHTML = `
+                <div style="background: ${isOver ? 'rgba(220, 53, 69, 0.1)' : 'rgba(40, 167, 69, 0.1)'}; padding: 15px; border-radius: 8px; border: 1px solid ${isOver ? '#dc3545' : '#28a745'}; text-align: left; margin-top:15px;">
+                    <div style="font-size: 11px; color: var(--text-sec); font-weight: bold; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px;">Budget Status (${storedCycle})</div>
+                    <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px; color: white;">
+                        <span>Paycheck:</span> <span>$${homePay.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px; color: white;">
+                        <span>Expenses:</span> <span>$${expenseInCycle.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                    </div>
+                    <div style="border-top: 1px solid var(--border-color); margin-top: 8px; padding-top: 8px; display: flex; justify-content: space-between; font-weight: 800; font-size: 16px; color: ${isOver ? '#ff6b6b' : '#4ecdc4'};">
+                        <span>${isOver ? 'OVER BUDGET:' : 'SURPLUS:'}</span>
+                        <span>$${Math.abs(diff).toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
+                    </div>
+                </div>
+            `;
+        } else {
+            compContainer.style.display = 'none';
+        }
+        
+        renderHomePieChart();
+    }
+
+    function setHomePay() {
+        const val = document.getElementById('homePayInput').value;
+        const cycle = document.getElementById('homeCycleInput').value;
+        if(val) { 
+            localStorage.setItem('cakeWayHomePay', val); 
+            localStorage.setItem('cakeWayHomeCycle', cycle);
+            renderHome(); 
+        }
+    }
+
+    function startBudgetWith(amount, cycle) {
+        openTab('budget');
+        document.getElementById('paycheck').value = amount;
+        document.getElementById('payCycle').value = cycle;
+        localStorage.setItem('cakeWayPayCycle', cycle);
+        saveBudgetData();
+    }
 
     const sb = JSON.parse(localStorage.getItem('cakeWayBudget'));
     if(sb) { document.getElementById('paycheck').value = sb.p; sb.r.forEach(r => addRow(r.n, r.t, r.v)); } else { addRow('Rent','$'); addRow('Savings','%'); }
@@ -784,11 +1140,16 @@
         document.getElementById('occToggle').checked = isEnabled;
         toggleOccurrence(isEnabled);
     }
+    
+    // Initial Render
+    if(document.getElementById('home').classList.contains('active')) renderHome();
 
     setInterval(() => {
         const now = new Date();
-        document.getElementById('clockTime').innerText = now.toLocaleTimeString();
-        document.getElementById('clockDate').innerText = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        const clockEl = document.getElementById('clockTime');
+        const dateEl = document.getElementById('clockDate');
+        if(clockEl) clockEl.innerText = now.toLocaleTimeString();
+        if(dateEl) dateEl.innerText = now.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     }, 1000);
     renderNotes(); renderHistory();
 </script>
